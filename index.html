@@ -42,6 +42,7 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 .note small{color:var(--mut);display:block;margin-top:4px}.x{float:right;border:0;background:none;color:var(--mut);cursor:pointer}
 .cols{display:flex;gap:8px;margin:8px 0}.cols i{width:26px;height:26px;border-radius:50%;background:var(--c);cursor:pointer;border:3px solid transparent}.cols i.on{border-color:var(--tx)}
 .it{display:flex;gap:10px;align-items:center;background:var(--in);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:8px}.it span{flex:1;overflow-wrap:anywhere}.it.d span{text-decoration:line-through;color:var(--mut)}.it input{width:auto}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rx button{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:3px 10px;font-size:15px;cursor:pointer}.rx button.on{border-color:var(--ro);background:var(--bd)}.rx button span{font-size:12px;margin-left:4px;color:var(--mut);font-weight:700}
 .empty{text-align:center;color:var(--mut)}.hide{display:none!important}
 .link{background:var(--in);border:1px dashed var(--bd);border-radius:12px;padding:10px;font-size:13px;word-break:break-all;margin:8px 0}
 #modal{position:fixed;inset:0;background:rgba(60,10,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;touch-action:none}
@@ -93,7 +94,7 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* >>> PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE <<< */
 const firebaseConfig={
@@ -133,7 +134,12 @@ function renderNotes(){const box=$('#notes');box.textContent='';
   if(!notes.length)box.appendChild(el('p','empty','Aún no hay notas. ¡Escribe la primera!'));
   notes.forEach(n=>{const d=el('div','note');d.style.setProperty('--c',/^#[0-9a-f]{6}$/i.test(n.color)?n.color:'#fb7185');
     if(me&&n.slot===me.slot){const x=el('button','x','✕');x.onclick=()=>deleteDoc(doc(db,'rooms',room,'notes',n.id)).catch(()=>toast('No se pudo borrar'));d.appendChild(x)}
-    d.appendChild(el('div','',n.text));d.appendChild(el('small','',n.author+' · '+fmt(n.at)));box.appendChild(d)})}
+    d.appendChild(el('div','',n.text));d.appendChild(el('small','',n.author+' · '+fmt(n.at)));
+    const rx=el('div','rx'),rs=n.reacts||{};
+    ['❤️','😂','🥹','🔥'].forEach(e=>{const c=Object.values(rs).filter(v=>v===e).length;const b=el('button',me&&rs[me.slot]===e?'on':'',e);if(c)b.appendChild(el('span','',c));b.onclick=()=>react(n,e);rx.appendChild(b)});
+    d.appendChild(rx);box.appendChild(d)})}
+function react(n,e){if(!me)return;const cur=(n.reacts||{})[me.slot];
+  updateDoc(doc(db,'rooms',room,'notes',n.id),{['reacts.'+me.slot]:cur===e?deleteField():e}).catch(()=>toast('No se pudo reaccionar'))}
 function renderBucket(){const box=$('#bucket');box.textContent='';
   document.querySelectorAll('#flt .chip').forEach(c=>c.style.background=c.dataset.f===filter?'var(--bd)':'var(--in)');
   const list=bucket.filter(b=>filter==='all'||(filter==='done')===!!b.done);
