@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nuestro Rincón ♥</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e11d48">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nuestro Rincón">
 <style>
 :root{--bg1:#fff1f2;--bg2:#ffedd5;--card:#ffffffee;--tx:#3b2a30;--mut:#8a7279;--ro:#e11d48;--bd:#fecdd3;--in:#fff}
 @media(prefers-color-scheme:dark){:root{--bg1:#1f1216;--bg2:#2a1a14;--card:#301c22ee;--tx:#fde8ec;--mut:#c9a4ad;--ro:#fb7185;--bd:#5a2a37;--in:#2b171d}}
@@ -175,6 +182,7 @@ $('#f-b').onsubmit=async e=>{e.preventDefault();const t=$('#in-b').value.trim();
 document.querySelectorAll('#flt .chip').forEach(c=>c.onclick=()=>{filter=c.dataset.f;renderBucket()});
 
 // Arranque
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 setInterval(tick,1000);
 if(firebaseConfig.apiKey==='PEGA_AQUI'){$('#conn').textContent='Falta la configuración de Firebase'}
 else{
