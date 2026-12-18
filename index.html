@@ -43,6 +43,7 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 .cols{display:flex;gap:8px;margin:8px 0}.cols i{width:26px;height:26px;border-radius:50%;background:var(--c);cursor:pointer;border:3px solid transparent}.cols i.on{border-color:var(--tx)}
 .it{display:flex;gap:10px;align-items:center;background:var(--in);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:8px}.it span{flex:1;overflow-wrap:anywhere}.it.d span{text-decoration:line-through;color:var(--mut)}.it input{width:auto}
 .rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rx button{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:3px 10px;font-size:15px;cursor:pointer}.rx button.on{border-color:var(--ro);background:var(--bd)}.rx button span{font-size:12px;margin-left:4px;color:var(--mut);font-weight:700}
+.cd{font-size:12px;font-weight:800;color:var(--ro);text-align:right;max-width:38%}.cd.past{color:var(--mut);font-weight:600}.it small{color:var(--mut)}#nx{cursor:pointer}
 .empty{text-align:center;color:var(--mut)}.hide{display:none!important}
 .link{background:var(--in);border:1px dashed var(--bd);border-radius:12px;padding:10px;font-size:13px;word-break:break-all;margin:8px 0}
 #modal{position:fixed;inset:0;background:rgba(60,10,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;touch-action:none}
@@ -69,13 +70,18 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 <div class="card"><h2>Tiempo juntos</h2>
 <div class="grid4"><div><b id="d">0</b><span>Días</span></div><div><b id="h">00</b><span>Horas</span></div><div><b id="m">00</b><span>Min</span></div><div><b id="s">00</b><span>Seg</span></div></div>
 <p id="since" style="text-align:center;color:var(--mut);font-size:12px;margin:10px 0 0">Elige la fecha en Ajustes ⚙️</p></div>
+<div class="card hide" id="nx" style="text-align:center"><h2>Próxima fecha</h2><div id="nx-n" style="font-size:40px;font-weight:800;color:var(--ro)"></div><div id="nx-l" style="color:var(--mut);font-size:13px"></div><div id="nx-t" style="font-weight:700;margin-top:4px"></div></div>
 <div class="card" style="text-align:center"><h2>Abrazos enviados</h2><div id="hugs" style="font-size:40px;font-weight:800;color:var(--ro)">0</div>
-<button class="btn" id="hug" style="margin-top:8px">🤗 Enviar abrazo</button><p id="lasthug" style="color:var(--mut);font-size:12px;min-height:16px"></p></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="hug">🤗 Enviar abrazo</button><button class="btn ghost" id="think">💭 Pienso en ti</button></div><p id="lasthug" style="color:var(--mut);font-size:12px;min-height:16px"></p></div>
+<div class="card" id="qcard"><h2>Pregunta del día</h2><p id="q-text" style="font-weight:700;margin:0 0 10px"></p>
+<form id="f-q" class="row"><input id="in-q" maxlength="200" placeholder="Tu respuesta..."><button class="btn sm" id="q-btn">Guardar</button></form><div id="q-ans" style="margin-top:10px"></div></div>
 <div class="card"><h2>Cómo estamos ahora</h2><div id="moods"></div><div class="chips" id="chips"></div>
 <form id="f-mood" class="row"><input id="in-mood" maxlength="40" placeholder="O escribe cómo te sientes..."><button class="btn sm">Ok</button></form></div>
 </section>
 <section id="s-notes" class="sc"><h3>💌 Notas de amor</h3><div class="card">
 <form id="f-note"><input id="in-note" maxlength="300" placeholder="Escríbele algo bonito..."><div class="cols" id="cols"></div><button class="btn" style="width:100%">Publicar ♥</button></form></div><div id="notes"></div></section>
+<section id="s-dates" class="sc"><h3>📅 Fechas especiales</h3><div class="card"><form id="f-ev"><input id="in-evt" maxlength="60" placeholder="Ej: Nos vemos / Cumpleaños de..."><div class="row" style="margin-top:8px"><input id="in-evd" type="date"><select id="in-eve" style="max-width:90px"><option>📅</option><option>🎂</option><option>🎉</option><option>✈️</option><option>💍</option><option>💕</option><option>🎁</option><option>🥂</option></select></div>
+<label class="row" style="margin:10px 0;font-size:14px"><input id="in-evr" type="checkbox" style="width:auto;flex:none"> Se repite cada año</label><button class="btn" style="width:100%">Agregar fecha</button></form></div><div id="dates"></div></section>
 <section id="s-bucket" class="sc"><h3>✨ Nuestros planes</h3><div class="card">
 <form id="f-b"><input id="in-b" maxlength="120" placeholder="Ej: Ver el atardecer en la playa"><div class="row" style="margin-top:8px"><select id="cat"><option>✈️ Viajes</option><option>🍝 Comida</option><option>🎬 Citas</option><option>⭐ Sueños</option></select><button class="btn">Añadir</button></div></form></div>
 <div class="chips" id="flt"><span class="chip" data-f="all">Todos</span><span class="chip" data-f="open">Pendientes</span><span class="chip" data-f="done">Cumplidos</span></div><div id="bucket"></div></section>
@@ -88,7 +94,7 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 <div class="card"><h2>Fecha de aniversario</h2><div class="row"><input id="in-date" type="date"><button class="btn sm" id="save-date">Guardar</button></div></div>
 </section>
 </main>
-<nav><button data-t="home" class="on"><b>🏠</b>Inicio</button><button data-t="notes"><b>💌</b>Notas</button><button data-t="bucket"><b>✨</b>Planes</button><button data-t="set"><b>⚙️</b>Ajustes</button></nav>
+<nav><button data-t="home" class="on"><b>🏠</b>Inicio</button><button data-t="notes"><b>💌</b>Notas</button><button data-t="dates"><b>📅</b>Fechas</button><button data-t="bucket"><b>✨</b>Planes</button><button data-t="set"><b>⚙️</b>Ajustes</button></nav>
 </div>
 
 <script type="module">
@@ -104,7 +110,7 @@ const firebaseConfig={
 const $=s=>document.querySelector(s);
 const MOODS=[['💭','Pensando en ti'],['🥰','Feliz y enamorad@'],['🥺','Con ganas de verte'],['📚','Ocupad@'],['😴','Con sueño'],['🎧','Escuchando música']];
 const COLORS={rosa:'#fb7185',durazno:'#fb923c',lila:'#a78bfa',menta:'#34d399'};
-let db,me=null,room='',people={},meta={},notes=[],bucket=[],filter='all',color='#fb7185',first={},started=false;
+let db,me=null,room='',people={},meta={},notes=[],bucket=[],filter='all',color='#fb7185',first={},firstT={},events=[],answers={},ansKey='',ansUnsub=null,started=false;
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<10;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -116,12 +122,35 @@ const slotName=s=>(people[s]&&people[s].name)||(s==='p1'?'Pareja 1':'Pareja 2');
 const R=p=>room+'/'+p;
 const inviteUrl=()=>location.origin+location.pathname+'#'+room;
 
-async function patchMe(obj){if(!me||!started)return toast('Todavía conectando...');
-  try{await setDoc(doc(db,'rooms',room,'people',me.slot),obj,{merge:true})}catch(e){toast('No se pudo guardar')}}
+async function patchMe(obj){if(!me||!started){toast('Todavía conectando...');return false}
+  try{await setDoc(doc(db,'rooms',room,'people',me.slot),obj,{merge:true});return true}catch(e){toast('No se pudo guardar');return false}}
 
+/*H*/
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const todayKey=()=>ymd(new Date());
+const midnight=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const dayDiff=(a,b)=>Math.round((a-b)/864e5);
+function parseYMD(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function nextOccurrence(s,repeat,now=midnight()){const t=parseYMD(s);if(!t)return null;if(repeat!=='year')return t;
+  let c=new Date(now.getFullYear(),t.getMonth(),t.getDate());if(c<now)c=new Date(now.getFullYear()+1,t.getMonth(),t.getDate());return c}
+function monthiv(sd,now=midnight()){let k=Math.max(1,(now.getFullYear()-sd.getFullYear())*12+now.getMonth()-sd.getMonth());
+  for(;;k++){const f=new Date(sd.getFullYear(),sd.getMonth()+k,1),dim=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+    const d=new Date(f.getFullYear(),f.getMonth(),Math.min(sd.getDate(),dim));if(d>=now)return{k,d}}}
+function ago(ms){const m=Math.floor((Date.now()-ms)/6e4);if(m<1)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.floor(m/60);if(h<24)return 'hace '+h+' h';return 'hace '+Math.floor(h/24)+' d'}
+const QS=['¿Cuál es tu recuerdo favorito de nosotros?','¿Qué fue lo primero que pensaste cuando me conociste?','¿Qué es lo que más te gusta de cómo somos juntos?','Si pudiéramos viajar mañana, ¿a dónde iríamos?','¿Qué canción te hace pensar en mí?','¿Cuál fue nuestra mejor cita?','¿Qué pequeño detalle mío te enamora?','¿Qué sueño te gustaría que cumpliéramos juntos?','¿Qué comida compartirías conmigo para siempre?','¿Cómo te imaginas nuestro domingo perfecto?','¿Qué cosa nueva te gustaría que probáramos?','¿En qué momento te sentiste más orgullos@ de mí?','¿Qué te hace sentir más querid@?','¿Qué película o serie deberíamos ver juntos?','¿Qué es lo que más extrañas cuando no estamos juntos?','¿Qué cosa tonta te hace reír conmigo?','¿Qué te gustaría agradecerme hoy?','¿Cuál es tu lugar favorito para estar conmigo?','¿Qué hábito mío te parece más tierno?','¿Qué aprendiste de mí?','¿Qué hacemos juntos que no harías con nadie más?','¿Cómo describirías nuestra historia en una frase?','¿Qué te gustaría que hiciéramos más seguido?','¿Qué momento del día prefieres pasar conmigo?','Si tuviéramos un día libre sin límites, ¿qué haríamos?','¿Qué regalo te haría más ilusión recibir?','¿Qué miedo te gustaría que te ayudara a superar?','¿Cuál es una meta tuya en la que quieres que te acompañe?','¿Qué apodo mío te gusta más?','¿Cuál fue el mejor consejo que te di?','¿Qué olor, sabor o sonido te recuerda a nosotros?','¿Qué lugar de tu infancia te gustaría mostrarme?','¿Qué te hizo sonreír hoy?','¿Qué es lo más valiente que hicimos juntos?','¿Qué plan barato y lindo se te ocurre para este fin de semana?','¿Qué tradición te gustaría crear para nosotros?','¿Qué es lo que más admiras de mí?','¿Cuál es tu foto favorita de los dos?','¿Cómo te gustaría que celebráramos nuestro próximo aniversario?','¿Qué te gustaría que te dijera más seguido?','¿Qué lugar del mundo te gustaría conocer conmigo?','¿Qué fue lo más divertido que nos pasó?','¿Qué te da paz cuando estás conmigo?','¿Qué cosa pequeña puedo hacer para alegrarte el día?','¿Cómo te imaginas nuestra vida dentro de cinco años?'];
+function questionToday(now=new Date()){return QS[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%QS.length]}
+function countText(n){return n===0?'¡Hoy! 🎉':n===1?'Mañana':n>1?'Faltan '+n+' días':'Hace '+(-n)+' días'}
+function allDates(evs,startDate,now=midnight()){const out=[];
+  (evs||[]).forEach(e=>{const d=nextOccurrence(e.date,e.repeat,now);if(d)out.push({id:e.id,emoji:e.emoji||'📅',title:e.title||'Fecha',date:d,days:dayDiff(d,now),repeat:e.repeat==='year',ev:true})});
+  if(startDate){const s0=new Date(startDate);if(!isNaN(s0)){const sd=new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()),m=monthiv(sd,now),k=m.k;
+    out.push({id:'auto'+k,emoji:k%12===0?'🎉':'💞',title:k%12===0?'Aniversario · '+(k/12)+(k===12?' año':' años'):'Mesiversario · '+k+(k===1?' mes':' meses'),date:m.d,days:dayDiff(m.d,now),repeat:false,ev:false})}}
+  return out.sort((a,b)=>((a.days<0)-(b.days<0))||(a.days>=0?a.days-b.days:b.days-a.days))}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}};
+/*/H*/
 function renderMoods(){const box=$('#moods');box.textContent='';
   ['p1','p2'].forEach(s=>{const p=people[s]||{};const r=el('div','mood');r.appendChild(el('div','e',p.emoji||(s==='p1'?'💖':'🧡')));
-    const t=el('div');t.appendChild(el('b','',slotName(s)+(me&&me.slot===s?' (tú)':'')));t.appendChild(el('small','',p.mood||(p.name?'En línea':'Esperando a que entre...')));r.appendChild(t);box.appendChild(r)});
+    const t=el('div');t.appendChild(el('b','',slotName(s)+(me&&me.slot===s?' (tú)':'')));t.appendChild(el('small','',p.mood?p.mood+(p.moodAt?' · '+ago(p.moodAt):''):(p.name?'En línea':'Esperando a que entre...')));r.appendChild(t);box.appendChild(r)});
   $('#hugs').textContent=((people.p1&&people.p1.hugs)||0)+((people.p2&&people.p2.hugs)||0);
   const last=['p1','p2'].map(s=>people[s]).filter(p=>p&&p.lastHugAt).sort((a,b)=>b.lastHugAt-a.lastHugAt)[0];
   $('#lasthug').textContent=last?'Último abrazo de '+last.name+' · '+fmt(last.lastHugAt):'';
@@ -148,19 +177,45 @@ function renderBucket(){const box=$('#bucket');box.textContent='';
     c.onchange=()=>updateDoc(doc(db,'rooms',room,'bucket',b.id),{done:c.checked}).catch(()=>toast('No se pudo guardar'));
     const x=el('button','x','✕');x.onclick=()=>deleteDoc(doc(db,'rooms',room,'bucket',b.id)).catch(()=>toast('No se pudo borrar'));
     r.append(c,el('span','',b.cat+' '+b.text),x);box.appendChild(r)})}
-function renderAll(){renderMoods();renderNotes();renderBucket();tick();$('#invite').textContent=room?inviteUrl():'';
+function renderDates(){const list=allDates(events,meta.startDate),box=$('#dates');box.textContent='';
+  list.forEach(i=>{const r=el('div','it'),em=el('div','',i.emoji);em.style.fontSize='26px';r.appendChild(em);
+    const sp=el('span');sp.appendChild(el('b','',i.title));sp.appendChild(el('br'));
+    sp.appendChild(el('small','',i.date.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'long',year:'numeric'})+(i.repeat?' · cada año':'')));r.appendChild(sp);
+    r.appendChild(el('div','cd'+(i.days<0?' past':''),countText(i.days)));
+    if(i.ev){const x=el('button','x','✕');x.onclick=()=>{if(confirm('¿Borrar "'+i.title+'"?'))deleteDoc(doc(db,'rooms',room,'events',i.id)).catch(()=>toast('No se pudo borrar'))};r.appendChild(x)}
+    box.appendChild(r)});
+  if(!list.length)box.appendChild(el('p','empty','Agrega la primera fecha ✨'));
+  const nx=list.find(i=>i.days>=0),c=$('#nx');
+  if(!nx){c.classList.add('hide');return}
+  c.classList.remove('hide');$('#nx-n').textContent=nx.days===0?'🎉':nx.days;$('#nx-l').textContent=nx.days===0?'¡Es hoy!':(nx.days===1?'día para':'días para');$('#nx-t').textContent=nx.emoji+' '+nx.title;
+  if(nx.days===0&&document.visibilityState==='visible'){const key=todayKey()+nx.id;if(ls.get('nr_c')!==key){ls.set('nr_c',key);hearts()}}}
+function renderQuestion(){const q=$('#q-text');if(!q)return;q.textContent=questionToday();
+  const oslot=me?(me.slot==='p1'?'p2':'p1'):null,mine=me&&answers[me.slot],other=oslot&&answers[oslot],on=oslot?slotName(oslot):'tu pareja';
+  const inp=$('#in-q');if(document.activeElement!==inp)inp.value=mine?mine.text:'';
+  $('#q-btn').textContent=mine?'Actualizar':'Guardar';
+  const box=$('#q-ans');box.textContent='';
+  const show=(a,c)=>{const n=el('div','note');n.style.setProperty('--c',c);n.appendChild(el('div','',a.text));n.appendChild(el('small','',a.name||''));box.appendChild(n)};
+  if(mine&&other){show(mine,'#fb7185');show(other,'#fb923c')}
+  else box.appendChild(el('p','empty',other?'💌 '+on+' ya respondió. Responde tú para ver su respuesta.':mine?'🔒 Guardada. Falta que responda '+on+'.':'Respondan los dos para ver las respuestas juntas.'))}
+function watchAnswer(){const k=todayKey();if(ansUnsub&&k===ansKey)return;ansKey=k;if(ansUnsub)ansUnsub();answers={};renderQuestion();
+  ansUnsub=onSnapshot(doc(db,'rooms',room,'answers',k),s=>{answers=s.exists()?s.data():{};renderQuestion()},()=>{})}
+function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods()}
+function renderAll(){renderMoods();renderNotes();renderBucket();renderDates();renderQuestion();tick();$('#invite').textContent=room?inviteUrl():'';
   if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10)}
 
 function listen(){
   const bad=()=>{$('#conn').textContent='Sin sincronización'};
   onSnapshot(collection(db,'rooms',room,'people'),s=>{
-    s.docs.forEach(x=>{const v=x.data(),old=first[x.id];
-      if(old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();toast('🤗 '+v.name+' te envió un abrazo')}
-      first[x.id]=v.hugs||0;people[x.id]=v});
+    s.docs.forEach(x=>{const v=x.data(),old=first[x.id],oldT=firstT[x.id];
+      if(started&&old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();buzz();toast('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo')}
+      if(started&&oldT!==undefined&&me&&x.id!==me.slot&&(v.thinks||0)>oldT){buzz();toast('💭 '+(v.name||'Tu pareja')+' está pensando en ti')}
+      first[x.id]=v.hugs||0;firstT[x.id]=v.thinks||0;people[x.id]=v});
     if(!s.metadata.fromCache){started=true;const c=$('#conn');c.textContent='● En vivo';c.className='badge ok'}renderMoods();refreshSlots()},bad);
   onSnapshot(doc(db,'rooms',room,'meta','main'),s=>{meta=s.exists()?s.data():{};renderAll()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket()},()=>{});
+  onSnapshot(collection(db,'rooms',room,'events'),s=>{events=s.docs.map(x=>({...x.data(),id:x.id}));renderDates()},()=>{});
+  watchAnswer();
 }
 function slotTaken(s){const p=people[s];return !!(p&&p.name&&!(me&&me.slot===s)&&p.name.trim().toLowerCase()!==$('#in-name').value.trim().toLowerCase())}
 function refreshSlots(){if($('#modal').classList.contains('hide'))return;
@@ -172,10 +227,19 @@ $('#in-name').oninput=refreshSlots;
 $('#go').onclick=()=>{const n=$('#in-name').value.trim();if(!n)return;if(slotTaken(document.querySelector('input[name=slot]:checked').value))return toast('Ese lugar ya está ocupado 💔');me={name:n,slot:document.querySelector('input[name=slot]:checked').value};ls.set('nr_me',me);
   $('#modal').classList.add('hide');document.body.classList.remove('lock');renderAll();const t=setInterval(()=>{if(started){clearInterval(t);patchMe({name:n})}},300)};
 $('#edit-me').onclick=openModal;
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sc').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.t));$('main').scrollTop=0});
-MOODS.forEach(([e,t])=>{const c=el('span','chip',e+' '+t);c.onclick=()=>{patchMe({emoji:e,mood:t});toast('Estado actualizado ✓')};$('#chips').appendChild(c)});
-$('#f-mood').onsubmit=e=>{e.preventDefault();const v=$('#in-mood').value.trim();if(!v)return;$('#in-mood').value='';patchMe({emoji:'💬',mood:v})};
-$('#hug').onclick=()=>{hearts();patchMe({hugs:increment(1),lastHugAt:Date.now(),name:me.name});toast('Abrazo enviado 🤗')};
+function goTab(t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',x.id==='s-'+t));$('main').scrollTop=0}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
+$('#nx').onclick=()=>goTab('dates');
+MOODS.forEach(([e,t])=>{const c=el('span','chip',e+' '+t);c.onclick=()=>{patchMe({emoji:e,mood:t,moodAt:Date.now()}).then(ok=>ok&&toast('Estado actualizado ✓'))};$('#chips').appendChild(c)});
+$('#f-mood').onsubmit=e=>{e.preventDefault();const v=$('#in-mood').value.trim();if(!v)return;$('#in-mood').value='';patchMe({emoji:'💬',mood:v,moodAt:Date.now()})};
+$('#hug').onclick=()=>{if(!me)return toast('Primero elige tu nombre');hearts();patchMe({hugs:increment(1),lastHugAt:Date.now(),name:me.name}).then(ok=>ok&&toast('Abrazo enviado 🤗'))};
+$('#think').onclick=()=>{if(!me)return toast('Primero elige tu nombre');patchMe({thinks:increment(1),lastThinkAt:Date.now(),name:me.name}).then(ok=>ok&&toast('💭 Le avisaste a tu pareja que piensas en ella/él'))};
+$('#f-q').onsubmit=async e=>{e.preventDefault();const t=$('#in-q').value.trim();if(!t||!me)return;
+  try{await setDoc(doc(db,'rooms',room,'answers',ansKey||todayKey()),{[me.slot]:{text:t,name:me.name,at:Date.now()}},{merge:true});toast('Respuesta guardada ♥')}catch(x){toast('No se pudo guardar')}};
+$('#f-ev').onsubmit=async e=>{e.preventDefault();const t=$('#in-evt').value.trim(),d=$('#in-evd').value;if(!t)return toast('Ponle un nombre');if(!d)return toast('Elige una fecha');
+  try{await addDoc(collection(db,'rooms',room,'events'),{title:t,date:d,emoji:$('#in-eve').value,repeat:$('#in-evr').checked?'year':'none',by:me?me.name:'',at:Date.now()});
+    $('#in-evt').value='';$('#in-evd').value='';$('#in-evr').checked=false;toast('Fecha agregada ✓')}catch(x){toast('No se pudo guardar')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshClock()});
 $('#save-date').onclick=async()=>{const v=$('#in-date').value;if(!v)return toast('Elige una fecha');
   try{await setDoc(doc(db,'rooms',room,'meta','main'),{startDate:new Date(v+'T00:00:00').toISOString()},{merge:true});toast('Fecha guardada ♥')}catch(e){toast('No se pudo guardar la fecha')}};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(inviteUrl());toast('Enlace copiado ✓')}catch(e){toast('Mantén presionado el enlace para copiarlo')}};
@@ -189,7 +253,7 @@ document.querySelectorAll('#flt .chip').forEach(c=>c.onclick=()=>{filter=c.datas
 
 // Arranque
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-setInterval(tick,1000);
+setInterval(tick,1000);setInterval(refreshClock,60000);
 if(firebaseConfig.apiKey==='PEGA_AQUI'){$('#conn').textContent='Falta la configuración de Firebase'}
 else{
   try{room=clean(location.hash)||clean(ls.get('nr_room'))||newCode();ls.set('nr_room',room);history.replaceState(null,'','#'+room)}catch(e){room=room||newCode()}
