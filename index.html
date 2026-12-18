@@ -39,7 +39,7 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 .link{background:var(--in);border:1px dashed var(--bd);border-radius:12px;padding:10px;font-size:13px;word-break:break-all;margin:8px 0}
 #modal{position:fixed;inset:0;background:rgba(60,10,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;touch-action:none}
 #modal .card{width:100%;max-width:380px;margin:0}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.slots label{border:2px solid var(--bd);border-radius:14px;padding:10px;text-align:center;cursor:pointer}.slots input{display:none}.slots label:has(input:checked){border-color:var(--ro)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.slots label{border:2px solid var(--bd);border-radius:14px;padding:10px;text-align:center;cursor:pointer}.slots input{display:none}.slots label.off{opacity:.45;cursor:not-allowed}.slots small{display:block;font-size:11px;color:var(--mut);min-height:14px}.slots label:has(input:checked){border-color:var(--ro)}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--bd);color:var(--ro);font-weight:700;padding:10px 16px;border-radius:16px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}#toast.on{opacity:1}
 .fh{position:fixed;bottom:-30px;z-index:90;pointer-events:none;animation:up 2.6s ease-out forwards}@keyframes up{to{transform:translateY(-100vh) rotate(15deg);opacity:0}}
 </style>
@@ -50,7 +50,7 @@ input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid va
 <h1 style="text-align:center">Nuestro Rincón ♥</h1>
 <p id="m-sub" style="text-align:center;color:var(--mut);font-size:14px">¿Quién eres en este dispositivo?</p>
 <input id="in-name" maxlength="20" placeholder="Tu nombre o apodo">
-<div class="slots"><label><input type="radio" name="slot" value="p1" checked>💖<br>Pareja 1</label><label><input type="radio" name="slot" value="p2">🧡<br>Pareja 2</label></div>
+<div class="slots"><label><input type="radio" name="slot" value="p1" checked>💖<br>Pareja 1<small></small></label><label><input type="radio" name="slot" value="p2">🧡<br>Pareja 2<small></small></label></div>
 <p style="font-size:12px;color:var(--mut);margin:0 0 10px">Cada quien elige un lugar distinto.</p>
 <button class="btn" id="go" style="width:100%">Entrar</button></div></div>
 
@@ -144,13 +144,19 @@ function listen(){
     s.docs.forEach(x=>{const v=x.data(),old=first[x.id];
       if(old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();toast('🤗 '+v.name+' te envió un abrazo')}
       first[x.id]=v.hugs||0;people[x.id]=v});
-    if(!s.metadata.fromCache){started=true;const c=$('#conn');c.textContent='● En vivo';c.className='badge ok'}renderMoods()},bad);
+    if(!s.metadata.fromCache){started=true;const c=$('#conn');c.textContent='● En vivo';c.className='badge ok'}renderMoods();refreshSlots()},bad);
   onSnapshot(doc(db,'rooms',room,'meta','main'),s=>{meta=s.exists()?s.data():{};renderAll()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket()},()=>{});
 }
-function openModal(){document.body.classList.add('lock');$('#in-name').value=me?me.name:'';if(me)document.querySelector('input[name=slot][value='+me.slot+']').checked=true;$('#modal').classList.remove('hide')}
-$('#go').onclick=()=>{const n=$('#in-name').value.trim();if(!n)return;me={name:n,slot:document.querySelector('input[name=slot]:checked').value};ls.set('nr_me',me);
+function slotTaken(s){const p=people[s];return !!(p&&p.name&&!(me&&me.slot===s)&&p.name.trim().toLowerCase()!==$('#in-name').value.trim().toLowerCase())}
+function refreshSlots(){if($('#modal').classList.contains('hide'))return;
+  document.querySelectorAll('input[name=slot]').forEach(r=>{const t=slotTaken(r.value),l=r.closest('label');r.disabled=t;l.classList.toggle('off',t);l.querySelector('small').textContent=t?'Ocupado por '+people[r.value].name:''});
+  const c=document.querySelector('input[name=slot]:checked');
+  if(!c||c.disabled){const f=document.querySelector('input[name=slot]:not(:disabled)');if(f)f.checked=true}}
+function openModal(){document.body.classList.add('lock');$('#in-name').value=me?me.name:'';if(me)document.querySelector('input[name=slot][value='+me.slot+']').checked=true;$('#modal').classList.remove('hide');refreshSlots()}
+$('#in-name').oninput=refreshSlots;
+$('#go').onclick=()=>{const n=$('#in-name').value.trim();if(!n)return;if(slotTaken(document.querySelector('input[name=slot]:checked').value))return toast('Ese lugar ya está ocupado 💔');me={name:n,slot:document.querySelector('input[name=slot]:checked').value};ls.set('nr_me',me);
   $('#modal').classList.add('hide');document.body.classList.remove('lock');renderAll();const t=setInterval(()=>{if(started){clearInterval(t);patchMe({name:n})}},300)};
 $('#edit-me').onclick=openModal;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sc').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.t));$('main').scrollTop=0});
