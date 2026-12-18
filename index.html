@@ -100,6 +100,16 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 .accent-choice .swatch{width:17px;height:17px;border-radius:50%;background:var(--swatch);border:2px solid rgba(0,0,0,.08)}
 .accent-choice.active{border:2px solid var(--ro);padding:6px 10px;box-shadow:0 0 0 3px var(--ring)}
 
+
+/* Mini juego: memoria */
+.memory-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.memory-stats{display:flex;gap:8px;flex-wrap:wrap}.memory-stat{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:7px 10px;font-size:12px;color:var(--mut)}.memory-stat b{color:var(--ro);font-size:15px}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:0 auto}
+.memory-card{aspect-ratio:1;border:1px solid var(--bd);border-radius:15px;background:var(--in);color:var(--ro);font-size:clamp(23px,7vw,34px);font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(80,30,45,.06);transition:transform .15s ease,background .15s ease}
+.memory-card.open{background:color-mix(in srgb,var(--ro) 12%,var(--in));border-color:var(--ro);transform:rotateY(180deg)}
+.memory-card.matched{background:color-mix(in srgb,#22c55e 12%,var(--in));border-color:#86efac;cursor:default}
+.memory-card:disabled{opacity:1}.memory-status{text-align:center;color:var(--mut);font-size:13px;min-height:20px;margin:12px 0 0}
+
 </style>
 </head>
 <body>
@@ -142,6 +152,10 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 <section id="s-bucket" class="sc"><h3>✨ Nuestros planes</h3><div class="card">
 <form id="f-b"><input id="in-b" maxlength="120" placeholder="Ej: Ver el atardecer en la playa"><div class="row" style="margin-top:8px"><select id="cat"><option>✈️ Viajes</option><option>🍝 Comida</option><option>🎬 Citas</option><option>⭐ Sueños</option></select><button class="btn">Añadir</button></div></form></div>
 <div class="card" style="text-align:center"><h2>¿Qué hacemos hoy? 🎲</h2><p style="margin:0 0 10px;color:var(--mut);font-size:13px">Deja que la suerte elija uno de sus planes pendientes.</p><button class="btn" id="random-plan" type="button">🎲 Elegir un plan al azar</button><div id="random-result" class="random-result hide" aria-live="polite"></div></div>
+<div class="card" id="memory-game"><h2>🧠 Mini juego: memoria de pareja</h2>
+<p style="margin:0 0 10px;color:var(--mut);font-size:13px">Encuentren las 8 parejas de emojis. Pueden turnarse en el mismo celular y ver quién tiene mejor memoria. No se guarda ningún dato.</p>
+<div class="memory-head"><div class="memory-stats"><span class="memory-stat">Movimientos: <b id="memory-moves">0</b></span><span class="memory-stat">Parejas: <b id="memory-pairs">0/8</b></span></div><button class="btn sm ghost" id="memory-reset" type="button">🔀 Mezclar</button></div>
+<div id="memory-board" class="memory-grid" aria-label="Tablero del juego de memoria"></div><p id="memory-status" class="memory-status" aria-live="polite">Toca dos cartas para encontrar una pareja.</p></div>
 <div class="chips" id="flt"><span class="chip" data-f="all">Todos</span><span class="chip" data-f="open">Pendientes</span><span class="chip" data-f="done">Cumplidos</span></div><div id="bucket"></div></section>
 <section id="s-set" class="sc"><h3>⚙️ Ajustes</h3>
 <div class="card"><h2>Invitar a mi pareja 💕</h2>
@@ -309,7 +323,11 @@ function renderLinks(){
   if(!savedLinks.length){box.appendChild(el('p','empty','Todavía no guardaron enlaces. Este álbum está esperando sus recuerdos ✨'));return}
   savedLinks.forEach(item=>{
     const card=el('div','album-item');
-    const a=el('a','',item.title||'Enlace guardado');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+    let safeHref='';
+    try{const parsed=new URL(String(item.url||''));if(['http:','https:'].includes(parsed.protocol))safeHref=parsed.href}catch(err){}
+    const a=el(safeHref?'a':'span','',item.title||'Enlace guardado');
+    if(safeHref){a.href=safeHref;a.target='_blank';a.rel='noopener noreferrer'}
+    else{a.title='Este enlace no es válido y no se abrirá';a.style.color='var(--mut)'}
     card.appendChild(a);
     if(item.note)card.appendChild(el('p','',item.note));
     card.appendChild(el('small','',(item.by||'Alguien')+' · '+fmt(item.at||Date.now())));
@@ -347,7 +365,7 @@ function listen(){
   onSnapshot(query(collection(db,'rooms',room,'links'),orderBy('at','desc')),s=>{savedLinks=s.docs.map(x=>({...x.data(),id:x.id}));renderLinks()},()=>toast('No se pudieron cargar los enlaces'));
   watchAnswer();
 }
-function slotTaken(s){const p=people[s];return !!(p&&p.name&&!(me&&me.slot===s)&&p.name.trim().toLowerCase()!==$('#in-name').value.trim().toLowerCase())}
+function slotTaken(s){const p=people[s];return !!(p&&p.name&&!(me&&me.slot===s))}
 function refreshSlots(){if($('#modal').classList.contains('hide'))return;
   document.querySelectorAll('input[name=slot]').forEach(r=>{const t=slotTaken(r.value),l=r.closest('label');r.disabled=t;l.classList.toggle('off',t);l.querySelector('small').textContent=t?'Ocupado por '+people[r.value].name:''});
   const c=document.querySelector('input[name=slot]:checked');
@@ -413,6 +431,49 @@ $('#random-plan').onclick=()=>{
   const chosen=pending[Math.floor(Math.random()*pending.length)];
   result.textContent='✨ '+(chosen.cat||'')+' '+chosen.text;
 };
+
+
+// Mini juego local de memoria: no utiliza Firebase ni guarda datos personales.
+const MEMORY_SYMBOLS=['💖','🎧','🌙','🐻','🍓','⭐','🧸','🌷'];
+let memoryCards=[],memoryOpen=[],memoryMatched=new Set(),memoryMoves=0,memoryLocked=false,memoryRound=0;
+function startMemoryGame(){
+  memoryRound++;memoryCards=[...MEMORY_SYMBOLS,...MEMORY_SYMBOLS].sort(()=>Math.random()-.5);
+  memoryOpen=[];memoryMatched=new Set();memoryMoves=0;memoryLocked=false;
+  $('#memory-moves').textContent='0';$('#memory-pairs').textContent='0/8';
+  $('#memory-status').textContent='Toca dos cartas para encontrar una pareja.';
+  renderMemoryBoard();
+}
+function renderMemoryBoard(){
+  const board=$('#memory-board');if(!board)return;board.textContent='';
+  memoryCards.forEach((symbol,index)=>{
+    const b=el('button','memory-card',memoryOpen.includes(index)||memoryMatched.has(index)?symbol:'?');
+    b.type='button';b.dataset.index=String(index);
+    b.setAttribute('aria-label',memoryMatched.has(index)?'Pareja encontrada: '+symbol:memoryOpen.includes(index)?'Carta '+(index+1)+': '+symbol:'Carta oculta '+(index+1));
+    if(memoryOpen.includes(index))b.classList.add('open');
+    if(memoryMatched.has(index)){b.classList.add('matched');b.disabled=true}
+    b.addEventListener('click',()=>flipMemoryCard(index));board.appendChild(b);
+  });
+}
+function flipMemoryCard(index){
+  if(memoryLocked||memoryOpen.includes(index)||memoryMatched.has(index))return;
+  memoryOpen.push(index);renderMemoryBoard();
+  if(memoryOpen.length<2)return;
+  memoryMoves++;$('#memory-moves').textContent=String(memoryMoves);
+  const [a,b]=memoryOpen;
+  if(memoryCards[a]===memoryCards[b]){
+    memoryMatched.add(a);memoryMatched.add(b);memoryOpen=[];
+    $('#memory-pairs').textContent=(memoryMatched.size/2)+'/8';
+    if(memoryMatched.size===memoryCards.length){$('#memory-status').textContent='¡Completado en '+memoryMoves+' movimientos! 🏆';buzz()}
+    else $('#memory-status').textContent='¡Pareja encontrada! 💗';
+    renderMemoryBoard();
+  }else{
+    memoryLocked=true;$('#memory-status').textContent='No coinciden. ¡Prueben otra vez!';
+    const round=memoryRound;
+    setTimeout(()=>{if(round!==memoryRound)return;memoryOpen=[];memoryLocked=false;renderMemoryBoard();$('#memory-status').textContent='Sigan buscando las parejas ✨'},850);
+  }
+}
+$('#memory-reset').addEventListener('click',startMemoryGame);
+startMemoryGame();
 
 // Tema manual
 const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
