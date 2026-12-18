@@ -29,8 +29,8 @@ nav button b{font-size:20px;font-weight:400}nav button.on{color:var(--ro);backgr
 h1{font-family:Georgia,serif;font-style:italic;color:var(--ro);margin:0;font-size:24px}
 h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ro);margin:0 0 10px}h3{margin:4px 0 12px;font-size:20px}
 button,input,select{font:inherit;color:var(--tx)}
-input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--in)}
-.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#f43f5e,#fb923c);cursor:pointer}
+input,select,textarea{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--in)}textarea{font:inherit;color:var(--tx);resize:vertical;min-height:92px}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--ro),var(--accent2,#fb923c));cursor:pointer}
 .btn.sm{padding:7px 12px;font-size:13px}.ghost{background:transparent;color:var(--ro);border:1px solid var(--bd)}
 .row{display:flex;gap:8px;align-items:center}.row>input,.row>select{flex:1}
 .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}.badge.ok{color:#16a34a;border-color:#86efac}
@@ -67,9 +67,9 @@ main{padding:12px 16px 22px;scrollbar-width:thin;scrollbar-color:var(--bd) trans
 .btn{box-shadow:0 5px 14px rgba(225,29,72,.16);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 .btn:hover{filter:saturate(1.08);box-shadow:0 7px 18px rgba(225,29,72,.22)}
 .btn:active,.chip:active,nav button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-input,select{min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,select:focus{outline:none;border-color:var(--ro);box-shadow:0 0 0 3px var(--ring)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+input,select,textarea{min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ro);box-shadow:0 0 0 3px var(--ring)}
 nav{backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(80,30,45,.06);padding-left:8px;padding-right:8px}
 nav button{min-height:52px;transition:background .18s ease,color .18s ease,transform .15s ease}
 nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
@@ -89,6 +89,16 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 @media(min-width:600px){header{padding:18px 22px 10px}main{padding:16px 20px 26px}.card{padding:19px;margin-bottom:16px}.grid4{gap:10px}.grid4 div{padding:14px 4px}.grid4 b{font-size:28px}}
 @media(max-width:380px){header h1{font-size:21px}.badge{font-size:10px}.card{padding:13px;border-radius:18px}.grid4{gap:5px}.grid4 div{padding:9px 1px}.grid4 b{font-size:21px}.grid4 span{font-size:9px}.row{gap:6px}.btn{padding:10px 11px;font-size:13px}nav button{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.random-result{margin:12px auto 0;padding:13px;border:1px dashed var(--bd);border-radius:15px;background:var(--in);font-weight:750;line-height:1.45;overflow-wrap:anywhere;animation:appear .22s ease both}
+.accent-options{display:flex;flex-wrap:wrap;gap:9px}
+.album-item{background:var(--in);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:9px;overflow-wrap:anywhere}
+.album-item a{color:var(--ro);font-weight:750;text-decoration:none;overflow-wrap:anywhere}
+.album-item a:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:5px}
+.album-item p{margin:6px 0;color:var(--mut);font-size:13px;white-space:pre-wrap}
+.album-item small{color:var(--mut)}
+.accent-choice{display:flex;align-items:center;gap:7px;border:1px solid var(--bd);background:var(--in);color:var(--tx);border-radius:99px;padding:7px 11px;font-size:13px;font-weight:650;cursor:pointer}
+.accent-choice .swatch{width:17px;height:17px;border-radius:50%;background:var(--swatch);border:2px solid rgba(0,0,0,.08)}
+.accent-choice.active{border:2px solid var(--ro);padding:6px 10px;box-shadow:0 0 0 3px var(--ring)}
 
 </style>
 </head>
@@ -109,6 +119,7 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 <div class="card"><h2>Tiempo juntos</h2>
 <div class="grid4"><div><b id="d">0</b><span>Días</span></div><div><b id="h">00</b><span>Horas</span></div><div><b id="m">00</b><span>Min</span></div><div><b id="s">00</b><span>Seg</span></div></div>
 <p id="since" style="text-align:center;color:var(--mut);font-size:12px;margin:10px 0 0">Elige la fecha en Ajustes ⚙️</p></div>
+<div class="card hide" id="milestone" style="text-align:center"><h2>Próximo hito juntos ✨</h2><div id="milestone-main" style="font-size:23px;font-weight:800;color:var(--ro)"></div><p id="milestone-sub" style="color:var(--mut);font-size:13px;margin:6px 0 0"></p></div>
 <div class="card hide" id="nx" style="text-align:center"><h2>Próxima fecha</h2><div id="nx-n" style="font-size:40px;font-weight:800;color:var(--ro)"></div><div id="nx-l" style="color:var(--mut);font-size:13px"></div><div id="nx-t" style="font-weight:700;margin-top:4px"></div></div>
 <div class="card" style="text-align:center"><h2>Abrazos enviados</h2><div id="hugs" style="font-size:40px;font-weight:800;color:var(--ro)">0</div>
 <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="hug">🤗 Enviar abrazo</button><button class="btn ghost" id="think">💭 Pienso en ti</button></div><p id="lasthug" style="color:var(--mut);font-size:12px;min-height:16px"></p></div>
@@ -118,11 +129,19 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 <form id="f-mood" class="row"><input id="in-mood" maxlength="40" placeholder="O escribe cómo te sientes..."><button class="btn sm">Ok</button></form></div>
 </section>
 <section id="s-notes" class="sc"><h3>💌 Notas de amor</h3><input id="in-ns" maxlength="60" placeholder="🔍 Buscar en las notas..." style="margin-bottom:12px"><div class="card">
-<form id="f-note"><input id="in-note" maxlength="300" placeholder="Escríbele algo bonito..."><div class="cols" id="cols"></div><button class="btn" style="width:100%">Publicar ♥</button></form></div><div id="notes"></div></section>
+<form id="f-note"><input id="in-note" maxlength="300" placeholder="Escríbele algo bonito..."><div class="cols" id="cols"></div><button class="btn" style="width:100%">Publicar ♥</button></form></div><div id="notes"></div>
+<div class="card"><h2>🔗 Nuestro álbum de enlaces</h2><p style="margin:0 0 10px;color:var(--mut);font-size:13px">Guarden canciones, videos, lugares o publicaciones que quieran recordar.</p>
+<form id="f-link"><input id="link-title" maxlength="60" placeholder="Nombre del recuerdo" required><input id="link-url" type="url" maxlength="1000" placeholder="https://..." required style="margin-top:8px"><textarea id="link-note" maxlength="180" placeholder="Una pequeña nota (opcional)" style="margin-top:8px;min-height:70px"></textarea><button class="btn" style="width:100%;margin-top:8px">Guardar enlace 🔗</button></form></div><div id="links"></div></section>
 <section id="s-dates" class="sc"><h3>📅 Fechas especiales</h3><div class="card"><form id="f-ev"><input id="in-evt" maxlength="60" placeholder="Ej: Nos vemos / Cumpleaños de..."><div class="row" style="margin-top:8px"><input id="in-evd" type="date"><select id="in-eve" style="max-width:90px"><option>📅</option><option>🎂</option><option>🎉</option><option>✈️</option><option>💍</option><option>💕</option><option>🎁</option><option>🥂</option></select></div>
-<label class="row" style="margin:10px 0;font-size:14px"><input id="in-evr" type="checkbox" style="width:auto;flex:none"> Se repite cada año</label><button class="btn" style="width:100%">Agregar fecha</button></form></div><div id="dates"></div></section>
+<label class="row" style="margin:10px 0;font-size:14px"><input id="in-evr" type="checkbox" style="width:auto;flex:none"> Se repite cada año</label><button class="btn" style="width:100%">Agregar fecha</button></form></div><div id="dates"></div>
+<div class="card"><h2>🕰️ Cápsula del tiempo</h2>
+<p style="margin:0 0 10px;color:var(--mut);font-size:13px">Escriban algo para su yo del futuro. El mensaje se mostrará cuando llegue la fecha elegida.</p>
+<form id="f-cap"><textarea id="cap-text" maxlength="500" placeholder="¿Qué quieren recordar de este momento?"></textarea>
+<div class="row" style="margin-top:8px"><input id="cap-date" type="date"><button class="btn">Guardar cápsula</button></div></form></div>
+<div id="capsules"></div></section>
 <section id="s-bucket" class="sc"><h3>✨ Nuestros planes</h3><div class="card">
 <form id="f-b"><input id="in-b" maxlength="120" placeholder="Ej: Ver el atardecer en la playa"><div class="row" style="margin-top:8px"><select id="cat"><option>✈️ Viajes</option><option>🍝 Comida</option><option>🎬 Citas</option><option>⭐ Sueños</option></select><button class="btn">Añadir</button></div></form></div>
+<div class="card" style="text-align:center"><h2>¿Qué hacemos hoy? 🎲</h2><p style="margin:0 0 10px;color:var(--mut);font-size:13px">Deja que la suerte elija uno de sus planes pendientes.</p><button class="btn" id="random-plan" type="button">🎲 Elegir un plan al azar</button><div id="random-result" class="random-result hide" aria-live="polite"></div></div>
 <div class="chips" id="flt"><span class="chip" data-f="all">Todos</span><span class="chip" data-f="open">Pendientes</span><span class="chip" data-f="done">Cumplidos</span></div><div id="bucket"></div></section>
 <section id="s-set" class="sc"><h3>⚙️ Ajustes</h3>
 <div class="card"><h2>Invitar a mi pareja 💕</h2>
@@ -131,6 +150,7 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 <div class="row"><button class="btn sm" id="share">Compartir</button><button class="btn sm ghost" id="copy">Copiar enlace</button></div></div>
 <div class="card"><h2>Mi perfil</h2><p id="myinfo" style="margin:0 0 10px"></p><button class="btn sm ghost" id="edit-me">Cambiar nombre o lugar</button></div>
 <div class="card"><h2>Fecha de aniversario</h2><div class="row"><input id="in-date" type="date"><button class="btn sm" id="save-date">Guardar</button></div></div>
+<div class="card"><h2>Colores de la app 🎨</h2><p style="margin:0 0 10px;color:var(--mut);font-size:13px">Elegí el color que más te guste. Se guarda en este dispositivo.</p><div id="accent-options" class="accent-options"></div></div>
 <div class="card"><h2>Instalar la app 📲</h2><p style="margin:0 0 10px;font-size:14px;color:var(--mut)">Instálala como app para abrirla desde tu pantalla de inicio, a pantalla completa y sin barra del navegador.</p><button class="btn sm" id="install">Instalar Nuestro Rincón</button></div>
 <div class="card"><h2>Sala</h2><p id="roominfo" style="margin:0 0 10px;font-size:13px;color:var(--mut)"></p><button class="btn sm ghost" id="leave">Salir de esta sala</button></div>
 </section>
@@ -151,7 +171,14 @@ const firebaseConfig={
 const $=s=>document.querySelector(s);
 const MOODS=[['💭','Pensando en ti'],['🥰','Feliz y enamorad@'],['🥺','Con ganas de verte'],['📚','Ocupad@'],['😴','Con sueño'],['🎧','Escuchando música']];
 const COLORS={rosa:'#fb7185',durazno:'#fb923c',lila:'#a78bfa',menta:'#34d399'};
-let db,me=null,room='',people={},meta={},notes=[],bucket=[],filter='all',color='#fb7185',first={},firstT={},events=[],answers={},ansKey='',ansUnsub=null,started=false,noteFilter='',deferredPrompt=null;
+const ACCENTS={
+  rosa:{label:'Rosa',light:'#e11d48',dark:'#fb7185',borderLight:'#fecdd3',borderDark:'#5a2a37',second:'#fb923c'},
+  violeta:{label:'Violeta',light:'#7c3aed',dark:'#a78bfa',borderLight:'#ddd6fe',borderDark:'#4c3475',second:'#c084fc'},
+  azul:{label:'Azul',light:'#2563eb',dark:'#60a5fa',borderLight:'#bfdbfe',borderDark:'#294b78',second:'#38bdf8'},
+  verde:{label:'Verde',light:'#15803d',dark:'#4ade80',borderLight:'#bbf7d0',borderDark:'#28583a',second:'#86efac'},
+  durazno:{label:'Durazno',light:'#ea580c',dark:'#fb923c',borderLight:'#fed7aa',borderDark:'#704329',second:'#fbbf24'}
+};
+let db,me=null,room='',people={},meta={},notes=[],bucket=[],filter='all',color='#fb7185',first={},firstT={},events=[],capsules=[],savedLinks=[],answers={},ansKey='',ansUnsub=null,started=false,noteFilter='',deferredPrompt=null;
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<10;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -205,10 +232,26 @@ function renderMoods(){const box=$('#moods');box.textContent='';
   $('#lasthug').textContent=last?'Último abrazo de '+last.name+' · '+fmt(last.lastHugAt):'';
   $('#myinfo').textContent=me?me.name+' · '+(me.slot==='p1'?'Pareja 1 💖':'Pareja 2 🧡'):''}
 function localDate(value){const raw=String(value||'').slice(0,10),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(value)}
-function tick(){if(!meta.startDate)return;const st=localDate(meta.startDate);if(isNaN(st))return;const ms=Math.max(0,Date.now()-st);
+function renderMilestone(st){
+  const card=$('#milestone');
+  if(!st||isNaN(st)){card.classList.add('hide');return}
+  const start=new Date(st.getFullYear(),st.getMonth(),st.getDate());
+  const elapsed=dayDiff(midnight(),start);
+  if(elapsed<0){card.classList.add('hide');return}
+  const marks=new Set();
+  for(let n=100;n<=10000;n+=100)marks.add(n);
+  for(let n=365;n<=10000;n+=365)marks.add(n);
+  const milestones=[...marks].sort((a,b)=>a-b);
+  const reached=milestones.includes(elapsed);
+  const next=milestones.find(n=>n>elapsed);
+  card.classList.remove('hide');
+  $('#milestone-main').textContent=reached?'¡Hoy cumplen '+elapsed+' días juntos! 🎉':'Faltan '+(next-elapsed)+' días para '+next+' días juntos';
+  $('#milestone-sub').textContent=reached?'Un nuevo recuerdo para sumar a su historia.':'Próximo hito después de los '+elapsed+' días que ya compartieron.';
+}
+function tick(){if(!meta.startDate){$('#milestone').classList.add('hide');return}const st=localDate(meta.startDate);if(isNaN(st)){ $('#milestone').classList.add('hide');return }const ms=Math.max(0,Date.now()-st);
   $('#d').textContent=Math.floor(ms/864e5);$('#h').textContent=String(Math.floor(ms/36e5)%24).padStart(2,'0');
   $('#m').textContent=String(Math.floor(ms/6e4)%60).padStart(2,'0');$('#s').textContent=String(Math.floor(ms/1e3)%60).padStart(2,'0');
-  $('#since').textContent='Desde el '+st.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})}
+  $('#since').textContent='Desde el '+st.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});renderMilestone(st)}
 function renderNotes(){const box=$('#notes');box.textContent='';
   const list=notes.filter(n=>!noteFilter||n.text.toLowerCase().includes(noteFilter)||(n.author||'').toLowerCase().includes(noteFilter));
   if(!list.length)box.appendChild(el('p','empty',notes.length?'Sin resultados para esa búsqueda.':'Aún no hay notas. ¡Escribe la primera!'));
@@ -242,6 +285,38 @@ function renderDates(){const list=allDates(events,meta.startDate),box=$('#dates'
   if(!nx){c.classList.add('hide');return}
   c.classList.remove('hide');$('#nx-n').textContent=nx.days===0?'🎉':nx.days;$('#nx-l').textContent=nx.days===0?'¡Es hoy!':(nx.days===1?'día para':'días para');$('#nx-t').textContent=nx.emoji+' '+nx.title;
   if(nx.days===0&&document.visibilityState==='visible'){const key=todayKey()+nx.id;if(ls.get('nr_c')!==key){ls.set('nr_c',key);hearts()}}}
+function renderCapsules(){
+  const box=$('#capsules');box.textContent='';
+  const today=todayKey();
+  const ordered=[...capsules].sort((a,b)=>String(a.unlockDate||'').localeCompare(String(b.unlockDate||'')));
+  if(!ordered.length){box.appendChild(el('p','empty','Todavía no hay cápsulas. Guarden la primera para el futuro 💗'));return}
+  ordered.forEach(c=>{
+    const unlocked=!!c.unlockDate&&c.unlockDate<=today;
+    const card=el('div','card');
+    const head=el('div','row');head.style.justifyContent='space-between';
+    head.appendChild(el('b','',unlocked?'💌 Una cápsula se abrió':'🔒 Cápsula cerrada'));
+    const date=parseYMD(c.unlockDate);
+    head.appendChild(el('span','badge',unlocked?'Disponible':'Se abre el '+(date?date.toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):c.unlockDate)));
+    card.appendChild(head);
+    if(unlocked){card.appendChild(el('p','',c.text||''));card.appendChild(el('small','',((c.by||'Alguien')+' · Guardada para el futuro').trim()))}
+    else card.appendChild(el('p','', 'El contenido está guardado hasta el día elegido. 💗'));
+    if(me&&c.slot===me.slot){const del=el('button','btn sm ghost','Eliminar cápsula');del.style.marginTop='8px';del.onclick=()=>{if(confirm('¿Eliminar esta cápsula?'))deleteDoc(doc(db,'rooms',room,'capsules',c.id)).catch(()=>toast('No se pudo eliminar'))};card.appendChild(del)}
+    box.appendChild(card);
+  });
+}
+function renderLinks(){
+  const box=$('#links');box.textContent='';
+  if(!savedLinks.length){box.appendChild(el('p','empty','Todavía no guardaron enlaces. Este álbum está esperando sus recuerdos ✨'));return}
+  savedLinks.forEach(item=>{
+    const card=el('div','album-item');
+    const a=el('a','',item.title||'Enlace guardado');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+    card.appendChild(a);
+    if(item.note)card.appendChild(el('p','',item.note));
+    card.appendChild(el('small','',(item.by||'Alguien')+' · '+fmt(item.at||Date.now())));
+    if(me&&item.slot===me.slot){const del=el('button','btn sm ghost','Eliminar');del.type='button';del.style.float='right';del.onclick=()=>{if(confirm('¿Eliminar este enlace del álbum?'))deleteDoc(doc(db,'rooms',room,'links',item.id)).catch(()=>toast('No se pudo eliminar'))};card.appendChild(del)}
+    box.appendChild(card);
+  });
+}
 function renderQuestion(){const q=$('#q-text');if(!q)return;q.textContent=questionToday();
   const oslot=me?(me.slot==='p1'?'p2':'p1'):null,mine=me&&answers[me.slot],other=oslot&&answers[oslot],on=oslot?slotName(oslot):'tu pareja';
   const inp=$('#in-q');if(document.activeElement!==inp)inp.value=mine?mine.text:'';
@@ -253,7 +328,7 @@ function renderQuestion(){const q=$('#q-text');if(!q)return;q.textContent=questi
 function watchAnswer(){const k=todayKey();if(ansUnsub&&k===ansKey)return;ansKey=k;if(ansUnsub)ansUnsub();answers={};renderQuestion();
   ansUnsub=onSnapshot(doc(db,'rooms',room,'answers',k),s=>{answers=s.exists()?s.data():{};renderQuestion()},()=>{})}
 function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods()}
-function renderAll(){renderMoods();renderNotes();renderBucket();renderDates();renderQuestion();tick();$('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Código de la sala: '+(room||'—')+' · Guárdalo para volver a entrar desde cualquier dispositivo.';
+function renderAll(){renderMoods();renderNotes();renderBucket();renderDates();renderCapsules();renderLinks();renderQuestion();tick();$('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Código de la sala: '+(room||'—')+' · Guárdalo para volver a entrar desde cualquier dispositivo.';
   if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10)}
 
 function listen(){
@@ -268,6 +343,8 @@ function listen(){
   onSnapshot(query(collection(db,'rooms',room,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket()},()=>{});
   onSnapshot(collection(db,'rooms',room,'events'),s=>{events=s.docs.map(x=>({...x.data(),id:x.id}));renderDates()},()=>{});
+  onSnapshot(collection(db,'rooms',room,'capsules'),s=>{capsules=s.docs.map(x=>({...x.data(),id:x.id}));renderCapsules()},()=>toast('No se pudieron cargar las cápsulas'));
+  onSnapshot(query(collection(db,'rooms',room,'links'),orderBy('at','desc')),s=>{savedLinks=s.docs.map(x=>({...x.data(),id:x.id}));renderLinks()},()=>toast('No se pudieron cargar los enlaces'));
   watchAnswer();
 }
 function slotTaken(s){const p=people[s];return !!(p&&p.name&&!(me&&me.slot===s)&&p.name.trim().toLowerCase()!==$('#in-name').value.trim().toLowerCase())}
@@ -292,6 +369,19 @@ $('#f-q').onsubmit=async e=>{e.preventDefault();const t=$('#in-q').value.trim();
 $('#f-ev').onsubmit=async e=>{e.preventDefault();const t=$('#in-evt').value.trim(),d=$('#in-evd').value;if(!t)return toast('Ponle un nombre');if(!d)return toast('Elige una fecha');
   try{await addDoc(collection(db,'rooms',room,'events'),{title:t,date:d,emoji:$('#in-eve').value,repeat:$('#in-evr').checked?'year':'none',by:me?me.name:'',at:Date.now()});
     $('#in-evt').value='';$('#in-evd').value='';$('#in-evr').checked=false;toast('Fecha agregada ✓')}catch(x){toast('No se pudo guardar')}};
+const capMin=new Date();capMin.setDate(capMin.getDate()+1);$('#cap-date').min=ymd(capMin);
+$('#f-cap').onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('#cap-text').value.trim(),unlockDate=$('#cap-date').value;
+  if(!me)return toast('Primero entra a la sala con tu nombre');
+  if(!text)return toast('Escribe el mensaje de la cápsula');
+  if(!unlockDate)return toast('Elige cuándo se abrirá');
+  if(unlockDate<=todayKey())return toast('La cápsula tiene que abrirse en una fecha futura');
+  try{
+    await addDoc(collection(db,'rooms',room,'capsules'),{text,unlockDate,by:me.name,slot:me.slot,createdAt:Date.now()});
+    $('#cap-text').value='';$('#cap-date').value='';toast('Cápsula guardada para el futuro 🕰️');
+  }catch(err){toast('No se pudo guardar la cápsula')}
+};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshClock()});
 $('#save-date').onclick=async()=>{const v=$('#in-date').value;if(!v)return toast('Elige una fecha');
   try{await setDoc(doc(db,'rooms',room,'meta','main'),{startDate:v},{merge:true});toast('Fecha guardada ♥')}catch(e){toast('No se pudo guardar la fecha')}};
@@ -300,16 +390,56 @@ $('#share').onclick=async()=>{if(navigator.share){try{await navigator.share({tit
 Object.entries(COLORS).forEach(([n,c])=>{const i=el('i');i.style.setProperty('--c',c);i.title=n;if(c===color)i.className='on';i.onclick=()=>{color=c;document.querySelectorAll('#cols i').forEach(x=>x.classList.toggle('on',x===i))};$('#cols').appendChild(i)});
 $('#f-note').onsubmit=async e=>{e.preventDefault();const t=$('#in-note').value.trim();if(!t||!me)return;$('#in-note').value='';
   try{await addDoc(collection(db,'rooms',room,'notes'),{text:t,author:me.name,slot:me.slot,color,at:Date.now()});toast('Nota publicada ♥')}catch(x){toast('No se pudo publicar')}};
+$('#f-link').onsubmit=async e=>{
+  e.preventDefault();
+  if(!me)return toast('Primero entra a la sala con tu nombre');
+  const title=$('#link-title').value.trim(),raw=$('#link-url').value.trim(),note=$('#link-note').value.trim();
+  let parsed;
+  try{parsed=new URL(raw)}catch(err){return toast('Ese enlace no parece válido')}
+  if(!['http:','https:'].includes(parsed.protocol))return toast('Solo se permiten enlaces web seguros (https) o http');
+  try{
+    await addDoc(collection(db,'rooms',room,'links'),{title,url:parsed.href,note,by:me.name,slot:me.slot,at:Date.now()});
+    $('#link-title').value='';$('#link-url').value='';$('#link-note').value='';toast('Enlace guardado en el álbum 🔗');
+  }catch(err){toast('No se pudo guardar el enlace')}
+};
 $('#f-b').onsubmit=async e=>{e.preventDefault();const t=$('#in-b').value.trim();if(!t)return;$('#in-b').value='';
   try{await addDoc(collection(db,'rooms',room,'bucket'),{text:t,cat:$('#cat').value.split(' ')[0],done:false,by:me?me.name:'',at:Date.now()})}catch(x){toast('No se pudo guardar')}};
 document.querySelectorAll('#flt .chip').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');c.onclick=()=>{filter=c.dataset.f;renderBucket()};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}});
+$('#random-plan').onclick=()=>{
+  const pending=bucket.filter(b=>!b.done);
+  const result=$('#random-result');
+  result.classList.remove('hide');
+  if(!pending.length){result.textContent='Todavía no hay planes pendientes. Agreguen alguno y vuelvan a probar 💗';return}
+  const chosen=pending[Math.floor(Math.random()*pending.length)];
+  result.textContent='✨ '+(chosen.cat||'')+' '+chosen.text;
+};
 
 // Tema manual
 const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 const syncTheme=()=>$('#theme').textContent=curTheme()==='dark'?'☀️':'🌙';
 if(ls.get('nr_theme'))document.documentElement.dataset.theme=ls.get('nr_theme');
 syncTheme();
-$('#theme').onclick=()=>{const nx=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=nx;ls.set('nr_theme',nx);syncTheme()};
+function applyAccent(key){
+  const palette=ACCENTS[key]||ACCENTS.rosa, dark=curTheme()==='dark', root=document.documentElement;
+  root.style.setProperty('--ro',dark?palette.dark:palette.light);
+  root.style.setProperty('--bd',dark?palette.borderDark:palette.borderLight);
+  root.style.setProperty('--accent2',palette.second);
+  root.style.setProperty('--ring',dark?palette.dark+'44':palette.light+'33');
+  ls.set('nr_accent',key);
+  document.querySelectorAll('.accent-choice').forEach(b=>b.classList.toggle('active',b.dataset.accent===key));
+}
+function renderAccentOptions(){
+  const box=$('#accent-options');box.textContent='';
+  Object.entries(ACCENTS).forEach(([key,palette])=>{
+    const b=el('button','accent-choice');b.type='button';b.dataset.accent=key;b.append(el('span','swatch'),el('span','',palette.label));
+    b.querySelector('.swatch').style.setProperty('--swatch',palette.light);
+    b.setAttribute('aria-label','Usar color '+palette.label);
+    b.onclick=()=>{applyAccent(key);toast('Color actualizado 🎨')};box.appendChild(b);
+  });
+  applyAccent(ls.get('nr_accent')||'rosa');
+}
+$('#theme').onclick=()=>{const nx=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=nx;ls.set('nr_theme',nx);syncTheme();applyAccent(ls.get('nr_accent')||'rosa')};
+renderAccentOptions();
 // Buscador de notas
 $('#in-ns').oninput=e=>{noteFilter=e.target.value.trim().toLowerCase();renderNotes()};
 // Instalación PWA
