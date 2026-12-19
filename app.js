@@ -1920,7 +1920,10 @@ g2Reset();
   const ROWC=['#f472b6','#c084fc','#60a5fa','#34d399','#fbbf24'],ROWPTS=[30,20,20,10,10];
   let s=1,dpr=1,ship={x:W/2},bul=[],ebul=[],al=[],dir=1,stepT=0,stepInt=.75,shields=[],parts=[],rings=[],stars=[],ufo=null,ufoT=12,
       boss=null,score=0,lives=3,wave=1,best=ls.get('nr_inv_best')||0,st='ready',last=0,t=0,wasActive=false,fireT=0,hold=false,
-      mL=false,mR=false,ebT=1,shake=0,flash=0;
+      mL=false,mR=false,ebT=1,shake=0,flash=0,vx=0,tx=null,src=new Set(),auto=ls.get('nr_inv_auto');
+  if(auto===null)auto=matchMedia('(pointer:coarse)').matches;
+  const setHold=(k,v)=>{v?src.add(k):src.delete(k);hold=src.size>0};
+  const autoTxt=()=>{$('#inv-auto').textContent='🔫 Auto: '+(auto?'sí':'no')};
   for(let i=0;i<70;i++)stars.push({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*.9,tw:Math.random()*6});
   function hud(){
     $('#inv-score').textContent=String(score);$('#inv-best').textContent=String(best);
@@ -1973,10 +1976,12 @@ g2Reset();
   }
   function update(dt){
     const mv=(mL?-1:0)+(mR?1:0);
-    ship.x+=mv*230*dt;ship.x=Math.max(22,Math.min(W-22,ship.x));
-    if(mv)parts.push({x:ship.x+(Math.random()-.5)*6,y:H-22,vx:(Math.random()-.5)*20,vy:60+Math.random()*60,t:0,life:.35,col:'#fb923c'});
+    if(tx!==null){const d=tx-ship.x;vx=Math.max(-420,Math.min(420,d*14));ship.x+=vx*dt}
+    else{vx+=(mv*240-vx)*Math.min(1,dt*12);ship.x+=vx*dt}
+    ship.x=Math.max(22,Math.min(W-22,ship.x));
+    if(Math.random()<dt*45)parts.push({x:ship.x+(Math.random()-.5)*6,y:H-22,vx:(Math.random()-.5)*20-vx*.05,vy:60+Math.random()*70,t:0,life:.4,col:Math.random()<.5?'#fb923c':'#fde047'});
     fireT-=dt;flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);
-    if(hold)shoot();
+    if(hold||auto)shoot();
     if(boss){
       boss.ft+=dt;boss.x+=boss.dir*(60+wave*4)*dt;
       if(boss.x<50||boss.x>W-50)boss.dir*=-1;
@@ -2058,7 +2063,7 @@ g2Reset();
   function drawRocket(x,y){
     const moving=mL||mR||hold;
     const flick=Math.sin(t*40)*3+(moving?7:2);
-    c.save();c.translate(x,y);
+    c.save();c.translate(x,y);c.rotate(Math.max(-.28,Math.min(.28,vx/850)));
     const fg=c.createLinearGradient(0,8,0,8+26+flick);
     fg.addColorStop(0,'#fffbeb');fg.addColorStop(.35,'#fde047');fg.addColorStop(.7,'#fb923c');fg.addColorStop(1,'rgba(239,68,68,0)');
     c.fillStyle=fg;c.beginPath();c.moveTo(-6,10);c.quadraticCurveTo(0,30+flick,6,10);c.closePath();c.fill();
@@ -2068,6 +2073,7 @@ g2Reset();
     c.fillStyle=bg;c.beginPath();c.moveTo(0,-26);c.quadraticCurveTo(11,-12,11,8);c.lineTo(-11,8);c.quadraticCurveTo(-11,-12,0,-26);c.fill();
     c.fillStyle='#fb7185';c.beginPath();c.moveTo(-11,2);c.lineTo(-21,15);c.lineTo(-11,12);c.closePath();c.fill();
     c.beginPath();c.moveTo(11,2);c.lineTo(21,15);c.lineTo(11,12);c.closePath();c.fill();
+    c.fillStyle='#fb7185';c.beginPath();c.moveTo(0,-26);c.quadraticCurveTo(5,-20,6,-17);c.lineTo(-6,-17);c.quadraticCurveTo(-5,-20,0,-26);c.fill();
     c.fillStyle='#334155';c.fillRect(-6,8,12,4);
     c.save();c.shadowColor='#fb7185';c.shadowBlur=10;c.fillStyle='#fb7185';heart(c,0,-6,5);c.restore();
     c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(-3,-9,1.6,0,Math.PI*2);c.fill();
@@ -2106,23 +2112,37 @@ g2Reset();
     c.setTransform(dpr*s,0,0,dpr*s,0,0);draw();
   }
   const toX=cx=>{const r=cv.getBoundingClientRect();return (cx-r.left)*W/r.width};
-  cv.addEventListener('pointerdown',e=>{e.preventDefault();if(st==='ready'||st==='over')start();if(st==='play'){ship.x=toX(e.clientX);hold=true;shoot()}});
-  cv.addEventListener('pointermove',e=>{if(hold&&st==='play')ship.x=toX(e.clientX)});
+  let dr=null;
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+    if(st==='ready'||st==='over'){start();return}
+    if(st==='paused'){st='play';hud();return}
+    dr={id:e.pointerId,sx:toX(e.clientX),ox:ship.x};setHold('cv',true);shoot();
+  });
+  cv.addEventListener('pointermove',e=>{if(dr&&e.pointerId===dr.id&&st==='play')tx=Math.max(22,Math.min(W-22,dr.ox+toX(e.clientX)-dr.sx))});
+  const endDrag=e=>{if(dr&&e.pointerId===dr.id){dr=null;tx=null;setHold('cv',false)}};
+  cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
   document.querySelectorAll('#gp-inv .inv-pad button').forEach(b=>{
+    const d=b.dataset.d;
     b.addEventListener('pointerdown',e=>{
-      e.preventDefault();if(st==='ready'||st==='over')start();
-      const d=b.dataset.d;if(d==='l')mL=true;else if(d==='r')mR=true;else{hold=true;shoot()}
+      e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}
+      if(st==='ready'||st==='over')start();
+      if(d==='l')mL=true;else if(d==='r')mR=true;else{setHold('btn',true);shoot()}
     });
+    const off=()=>{if(d==='l')mL=false;else if(d==='r')mR=false;else setHold('btn',false)};
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off));
   });
-  addEventListener('pointerup',()=>{mL=false;mR=false;hold=false});
-  addEventListener('pointercancel',()=>{mL=false;mR=false;hold=false});
   addEventListener('keydown',e=>{
-    if(!isActive('inv'))return;
-    if(e.key==='ArrowLeft'){mL=true;e.preventDefault()}
-    else if(e.key==='ArrowRight'){mR=true;e.preventDefault()}
-    else if(e.key===' '){e.preventDefault();if(st==='ready'||st==='over')start();hold=true;shoot()}
+    if(!isActive('inv'))return;const k=e.key.toLowerCase();
+    if(k==='arrowleft'||k==='a'){mL=true;e.preventDefault()}
+    else if(k==='arrowright'||k==='d'){mR=true;e.preventDefault()}
+    else if(k===' '||k==='arrowup'||k==='w'){e.preventDefault();if(st==='ready'||st==='over')start();setHold('key',true);shoot()}
+    else if(k==='p')$('#inv-pause').click();
   });
-  addEventListener('keyup',e=>{if(e.key==='ArrowLeft')mL=false;if(e.key==='ArrowRight')mR=false;if(e.key===' ')hold=false});
+  addEventListener('keyup',e=>{const k=e.key.toLowerCase();
+    if(k==='arrowleft'||k==='a')mL=false;if(k==='arrowright'||k==='d')mR=false;
+    if(k===' '||k==='arrowup'||k==='w')setHold('key',false)});
+  $('#inv-auto').onclick=()=>{auto=!auto;ls.set('nr_inv_auto',auto);autoTxt()};
   $('#inv-start').onclick=()=>{if(st!=='play')start()};
   $('#inv-pause').onclick=()=>{if(st==='play')st='paused';else if(st==='paused')st='play';hud()};
   function loop(now){
@@ -2135,7 +2155,7 @@ g2Reset();
     wasActive=active;
     if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
-  reset();resize();requestAnimationFrame(loop);
+  autoTxt();reset();resize();requestAnimationFrame(loop);
 })();
 
 /* === 15. PONG DEL CORAZÓN === */
@@ -2667,14 +2687,24 @@ function renderEmotions(){
     b.onclick=()=>sendEmotion(e,t);g.appendChild(b);
   });
   const box=$('#emo-list');if(!box)return;box.textContent='';
-  if(!emotions.length){box.appendChild(el('p','empty','Todavía no comparten emociones. 💗'));return}
-  emotions.slice(-12).reverse().forEach(x=>{
+  const live=emotions.filter(x=>Date.now()-(x.at||Date.now())<EMO_TTL);cleanEmotions(live);
+  if(!live.length){box.appendChild(el('p','empty','Todavía no comparten emociones. 💗'));return}
+  live.slice(-EMO_SHOW).reverse().forEach(x=>{
     const r=el('div','it');r.appendChild(el('div','emo-e-small',x.emoji||'💗'));
+    if(me&&x.slot===me.slot){const d=el('button','x','✕');d.type='button';d.setAttribute('aria-label','Borrar');d.onclick=()=>deleteDoc(doc(db,'rooms',room,'emotions',x.id)).catch(()=>toast('No se pudo borrar'));r.appendChild(d)}
     const sp=el('span','',(x.by||'Alguien')+' · '+(x.label||''));
     if(x.note)sp.appendChild(el('small','',' — '+x.note));
     sp.appendChild(el('small','',' · '+fmt(x.at||Date.now())));
-    r.appendChild(sp);box.appendChild(r);
+    r.insertBefore(sp,r.querySelector('.x'));box.appendChild(r);
   });
+  box.appendChild(el('p','empty','Se ven las últimas '+EMO_SHOW+' y se borran solas a las 24 h.'));
+}
+const EMO_TTL=24*36e5,EMO_SHOW=5,EMO_KEEP=20;let emoCleaning=false;
+function cleanEmotions(live){
+  if(emoCleaning||!db||!room||!auth||!auth.currentUser)return;
+  const keep=new Set(live.slice(-EMO_KEEP).map(x=>x.id)),old=emotions.filter(x=>!keep.has(x.id)).slice(0,25);
+  if(!old.length)return;emoCleaning=true;
+  Promise.allSettled(old.map(x=>deleteDoc(doc(db,'rooms',room,'emotions',x.id)))).finally(()=>{emoCleaning=false});
 }
 async function sendEmotion(e,t){
   if(!requireReady())return;

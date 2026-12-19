@@ -182,12 +182,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .seq-btn[data-i="2"]{background:#34d399;color:#34d399}
 .seq-btn[data-i="3"]{background:#fbbf24;color:#fbbf24}
 
-.emo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+.emo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px;margin:10px 0}
 .emo-btn{border:1px solid var(--bd);background:var(--in);border-radius:16px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .14s ease,border-color .15s ease}
-.emo-btn:hover{border-color:var(--ro)}
+.emo-btn{min-width:0;overflow:hidden}.emo-btn:hover{border-color:var(--ro)}
+#emo-list .it{position:relative;padding-right:34px}
+.inv-pad button,#inv-canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.inv-pad .fire{width:112px}
 .emo-btn:active{transform:scale(.92)}
 .emo-e{font-size:24px;line-height:1}
-.emo-t{font-size:10px;color:var(--mut);font-weight:700;text-align:center}
+.emo-t{max-width:100%;overflow-wrap:anywhere;line-height:1.1;font-size:9.5px;color:var(--mut);font-weight:700;text-align:center}
 .emo-e-small{font-size:22px;margin-right:8px}
 .jar-wrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 12px}
 .jar-svg{width:170px;height:206px;overflow:visible;filter:drop-shadow(0 8px 14px rgba(130,45,70,.18))}
