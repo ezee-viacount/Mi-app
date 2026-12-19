@@ -328,18 +328,16 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
   </div>
 </div>
 <script>
- // Núcleo de la app: utilidades compartidas por la interfaz y los juegos.
-const $ = (s, root=document) => root.querySelector(s);
-const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-
  // Navegación entre secciones
 $$('nav [data-page]').forEach(button=>button.addEventListener('click',()=>{
   const page=button.dataset.page;
   $$('.sc').forEach(section=>section.classList.toggle('on',section.id==='s-'+page));
   $$('nav [data-page]').forEach(item=>item.classList.toggle('on',item===button));
-  window.dispatchEvent(new Event('nr-game-change'));
   if(page==='games') requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
 }));
+ // Núcleo de la app: utilidades compartidas por la interfaz y los juegos.
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const ls = {
   get(k) { try { const v=localStorage.getItem(k); if(v===null)return null; try{return JSON.parse(v)}catch{return v} } catch { return null; } },
   set(k,v) { try { localStorage.setItem(k, typeof v==='string'?v:JSON.stringify(v)); } catch {} },
@@ -386,9 +384,6 @@ applyAccent(ls.get('nr_accent')||'rosa');
 syncTheme();
 window.NR={ $, $$, ls, el, toast, hearts, buzz };
 
-// Juego seleccionado; se declara antes de inicializar los motores de animación.
-let activeGame='pac';
-
 // Helper HiDPI / Retina para que todos los canvas se vean súper nítidos
 function setupHiDPICanvas(canvas,logicalW,logicalH){
   const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -399,7 +394,9 @@ function setupHiDPICanvas(canvas,logicalW,logicalH){
   return {ctx,w:logicalW,h:logicalH,dpr};
 }
 
-// ============ JUEGO 1: COMECORAZONES (HiDPI + INTERPOLACIÓN 60 FPS) ============ */
+// Utilidad de gesto swipe para canvases / tableros
+/* ... existing code ... -->
+/* ============ JUEGO 1: COMECORAZONES (HiDPI + INTERPOLACIÓN 60 FPS) ============ */
 (()=>{
   const canvas=$('#pac-canvas');if(!canvas)return;
   const tile=30,cols=14,rows=11,W=cols*tile,H=rows*tile;
@@ -519,33 +516,18 @@ function setupHiDPICanvas(canvas,logicalW,logicalH){
     ctx.fillStyle='#1e1b4b';ctx.beginPath();ctx.arc(px+Math.cos(ang-.7)*5.5,py+Math.sin(ang-.7)*5.5,1.8,0,Math.PI*2);ctx.fill();
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life/.45);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();if(p.life<=0)parts.splice(i,1)}ctx.globalAlpha=1;
   }
-  let rafId=0;
-  function wake(){
-    if(gameIsActive('pac')&&!rafId&&(running&&!paused||parts.length)){
-      last=0;
-      rafId=requestAnimationFrame(loop);
-    }
-  }
   function loop(t){
-    rafId=0;
-    if(!gameIsActive('pac'))return;
     const dt=Math.min(.05,(t-last)/1000||.016);last=t;
-    if(running&&!paused)mouth+=dt*8;
-    if(running&&!paused)update(dt);
-    draw(dt);
-    if(gameIsActive('pac')&&(running&&!paused||parts.length)){
-      rafId=requestAnimationFrame(loop);
-    }
+    if($('#s-games').classList.contains('on')&&activeGame==='pac'){mouth+=dt*8;update(dt);draw(dt)}
+    requestAnimationFrame(loop);
   }
-  window.addEventListener('nr-game-change',wake);
-  document.addEventListener('visibilitychange',wake);
   const setDir=d=>{if(dirs[d]){player.want=d;if(running&&player.prog===1)startMove(player,d)}};
   $$('.dpad[data-for="pac"] button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();setDir(b.dataset.dir)}));
   bindSwipe(canvas,d=>{setDir(d);if(!running&&!over){running=true;$('#pac-state').textContent='Jugando'}});
   addEventListener('keydown',e=>{const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]&&$('#s-games').classList.contains('on')&&activeGame==='pac'){e.preventDefault();setDir(m[e.key])}});
-  $('#pac-start').addEventListener('click',()=>{resetGame(false);running=true;$('#pac-state').textContent='Jugando';buzz();wake()});
-  $('#pac-pause').addEventListener('click',()=>{if(over||!running)return;paused=!paused;$('#pac-state').textContent=paused?'Pausado':'Jugando';$('#pac-pause').textContent=paused?'▶ Seguir':'Ⅱ Pausar';if(!paused)wake()});
-  resetGame(false);wake();
+  $('#pac-start').addEventListener('click',()=>{resetGame(false);running=true;$('#pac-state').textContent='Jugando';buzz()});
+  $('#pac-pause').addEventListener('click',()=>{if(over||!running)return;paused=!paused;$('#pac-state').textContent=paused?'Pausado':'Jugando';$('#pac-pause').textContent=paused?'▶ Seguir':'Ⅱ Pausar'});
+  resetGame(false);requestAnimationFrame(loop);
 })();
 
 $('#theme').addEventListener('click',()=>{
@@ -586,15 +568,12 @@ $('#daily-new').addEventListener('click',()=>{dailyIdx=(dailyIdx+1)%DAILY_CHALLE
 showDaily();
 
 // Selector de juegos en Sala de Juegos
-function gameIsActive(id){
-  return document.visibilityState==='visible' && $('#s-games')?.classList.contains('on') && activeGame===id;
-}
+let activeGame='pac';
 $$('.g-tab').forEach(btn=>{
   btn.addEventListener('click',()=>{
     activeGame=btn.dataset.g;
     $$('.g-tab').forEach(b=>b.classList.toggle('on',b===btn));
     $$('.game-panel').forEach(p=>p.classList.toggle('on',p.id==='gp-'+activeGame));
-    window.dispatchEvent(new Event('nr-game-change'));
   });
 });
 
@@ -669,34 +648,26 @@ $$('.g-tab').forEach(btn=>{
       ctx.fillText('Toca Jugar para empezar',W/2,H-12);
     }
   }
-  let rafId=0;
-  function wake(){
-    if(gameIsActive('snake')&&running&&!rafId){
-      last=0;
-      rafId=requestAnimationFrame(frame);
-    }
-  }
   function frame(t){
-    rafId=0;
-    if(!gameIsActive('snake')||!running)return;
     const dt=Math.min(50,t-last||16);last=t;
-    accumulator+=dt;
-    while(accumulator>=stepMs&&running){advance();accumulator-=stepMs}
-    progress=Math.min(1,accumulator/stepMs);
-    draw(progress);
-    if(gameIsActive('snake')&&running)rafId=requestAnimationFrame(frame);
-    else draw(1);
+    if($('#s-games').classList.contains('on')&&activeGame==='snake'){
+      if(running){
+        accumulator+=dt;
+        while(accumulator>=stepMs&&running){advance();accumulator-=stepMs}
+        progress=Math.min(1,accumulator/stepMs);
+      }else progress=1;
+      draw(progress);
+    }
+    requestAnimationFrame(frame);
   }
-  window.addEventListener('nr-game-change',wake);
-  document.addEventListener('visibilitychange',wake);
-  $('#snake-start').addEventListener('click',()=>{reset();running=true;$('#snake-state').textContent='Jugando';wake()});
+  $('#snake-start').addEventListener('click',()=>{reset();running=true;$('#snake-state').textContent='Jugando'});
   $$('.dpad[data-for="snake"] button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();setDirection(b.dataset.dir)}));
   addEventListener('keydown',e=>{
     const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
     if(map[e.key]&&$('#s-games').classList.contains('on')&&activeGame==='snake'){e.preventDefault();setDirection(map[e.key])}
   });
   bindSwipe(canvas,setDirection);
-  reset();wake();
+  reset();requestAnimationFrame(frame);
 })();
 
 // Utilidad de gesto swipe para canvases / tableros
@@ -777,6 +748,7 @@ function bindSwipe(elem,cb){
     zone.className='reaction-zone';zone.textContent='⚡';st.textContent='Tu reacción: '+ms+' ms '+(ms<260?'¡Súper rápido!':'¡Muy bien!');buzz();
   });
 })();
+/* ... existing code ... -->
 /* ============ JUEGO 7: 2048 ROMÁNTICO ============ */
 (()=>{
   const boardEl=$('#g2048-board');if(!boardEl)return;
@@ -810,20 +782,10 @@ function bindSwipe(elem,cb){
   function resetBall(){px=W/2-38;bx=W/2;by=H-42;vx=190;vy=-205}
   function start(){score=0;lives=3;parts=[];initBricks();resetBall();running=true;$('#brick-score').textContent='0';$('#brick-lives').textContent='💗💗💗';$('#brick-state').textContent='Jugando'}
   function burst(x,y,c){for(let i=0;i<7;i++)parts.push({x,y,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,life:.35,c})}
-  function render(dt=0){
-    ctx.fillStyle='#100d24';ctx.fillRect(0,0,W,H);
-    bricks.forEach(b=>{if(b.alive){ctx.fillStyle=b.c;ctx.beginPath();ctx.roundRect(b.x,b.y,bw,bh,6);ctx.fill()}});
-    ctx.fillStyle='#facc15';ctx.beginPath();ctx.roundRect(px,H-20,76,10,5);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fill();
-    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life/.35);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();if(p.life<=0)parts.splice(i,1)}
-    ctx.globalAlpha=1;
-  }
-  let rafId=0;
-  function wake(){if(gameIsActive('brick')&&(running||parts.length)&&!rafId){last=0;rafId=requestAnimationFrame(step)}}
   function step(t){
-    rafId=0;if(!gameIsActive('brick'))return;
     const dt=Math.min(.05,(t-last)/1000||.016);last=t;
-    if(running){
+    if($('#s-games').classList.contains('on')&&activeGame==='brick'){
+      if(running){
         bx+=vx*dt;by+=vy*dt;
         if(bx<7){bx=7;vx=Math.abs(vx)}if(bx>W-7){bx=W-7;vx=-Math.abs(vx)}
         if(by<7){by=7;vy=Math.abs(vy)}
@@ -831,19 +793,22 @@ function bindSwipe(elem,cb){
         bricks.forEach(b=>{if(b.alive&&bx>b.x&&bx<b.x+bw&&by>b.y&&by<b.y+bh){b.alive=false;vy=-vy;score+=15;burst(b.x+bw/2,b.y+bh/2,b.c);$('#brick-score').textContent=String(score);if(score>best){best=score;ls.set('nr_brick_best',best);$('#brick-best').textContent=String(best)}}});
         if(bricks.every(b=>!b.alive)){running=false;hearts();buzz();$('#brick-state').textContent='¡Ganaron! 🏆'}
         if(by>H+10){lives--;$('#brick-lives').textContent='💗'.repeat(Math.max(0,lives));buzz();if(lives<=0){running=false;$('#brick-state').textContent='Fin · '+score+' pts'}else resetBall()}
+      }
+      ctx.fillStyle='#100d24';ctx.fillRect(0,0,W,H);
+      bricks.forEach(b=>{if(b.alive){ctx.fillStyle=b.c;ctx.beginPath();ctx.roundRect(b.x,b.y,bw,bh,6);ctx.fill()}});
+      ctx.fillStyle='#facc15';ctx.beginPath();ctx.roundRect(px,H-20,76,10,5);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fill();
+      for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life/.35);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();if(p.life<=0)parts.splice(i,1)}ctx.globalAlpha=1;
     }
-    render(dt);
-    if(gameIsActive('brick')&&(running||parts.length))rafId=requestAnimationFrame(step);
+    requestAnimationFrame(step);
   }
-  window.addEventListener('nr-game-change',wake);
-  document.addEventListener('visibilitychange',wake);
   const moveTo=cx=>{const r=canvas.getBoundingClientRect();px=Math.max(4,Math.min(W-80,(cx-r.left)*(W/r.width)-38))};
   canvas.addEventListener('pointermove',e=>{if(running)moveTo(e.clientX)});
   canvas.addEventListener('touchmove',e=>{if(running)moveTo(e.touches[0].clientX)},{passive:true});
   $('#brick-left').addEventListener('click',()=>px=Math.max(4,px-34));
   $('#brick-right').addEventListener('click',()=>px=Math.min(W-80,px+34));
   addEventListener('keydown',e=>{if($('#s-games').classList.contains('on')&&activeGame==='brick'){if(e.key==='ArrowLeft')px=Math.max(4,px-28);if(e.key==='ArrowRight')px=Math.min(W-80,px+28)}});
-  $('#brick-start').addEventListener('click',()=>{start();render(0);wake()});initBricks();resetBall();render(0);
+  $('#brick-start').addEventListener('click',start);initBricks();resetBall();requestAnimationFrame(step);
 })();
 
 /* ============ JUEGO 12: GOLPEA EL CORAZÓN (WHAC-A-MOLE) ============ */
