@@ -91,11 +91,16 @@ function icsDownload(i){
 function renderMoods(){
   const box=$('#moods');box.textContent='';
   ['p1','p2'].forEach(s=>{
-    const p=people[s]||{};const r=el('div','mood');r.appendChild(el('div','e',p.emoji||(s==='p1'?'💖':'🧡')));
-    const t=el('div');t.appendChild(el('b','',slotName(s)+(me&&me.slot===s?' (tú)':'')));
-    const online=!!(p.seen&&Date.now()-p.seen<100000),typing=!!(p.typing&&Date.now()-p.typing<6000&&!(me&&me.slot===s)),pres=typing?'✍️ escribiendo…':(online?'🟢 En línea':(p.seen?'⚪ Visto '+ago(p.seen):''));
+    const p=people[s]||{},r=el('div','mood');
+    const online=!!(p.seen&&Date.now()-p.seen<100000),typing=!!(p.typing&&Date.now()-p.typing<6000&&!(me&&me.slot===s));
+    const st=typing?'typ':online?'on':p.seen?'off':'';
+    const av=el('div','av'+(st?' '+st:''));av.appendChild(el('div','e',p.emoji||(s==='p1'?'💖':'🧡')));if(p.name)av.appendChild(el('i','dot'));
+    r.appendChild(av);
     if(typing&&!typRender)typRender=setTimeout(()=>{typRender=null;renderMoods()},6200);
-    t.appendChild(el('small','',p.name?(p.mood?p.mood+(p.moodAt?' · '+ago(p.moodAt):''):'Sin estado')+(pres?' · '+pres:''):'Lugar disponible'));
+    const t=el('div','mi');t.appendChild(el('b','',slotName(s)+(me&&me.slot===s?' (tú)':'')));
+    t.appendChild(el('small','',p.name?(p.mood?p.mood+(p.moodAt?' · '+ago(p.moodAt):''):'Sin estado'):'Lugar disponible'));
+    const label=typing?'escribiendo…':online?'En línea':p.seen?'Visto '+ago(p.seen):'';
+    if(p.name&&label)t.appendChild(el('span','pres '+st,label));
     r.appendChild(t);box.appendChild(r);
   });
   $('#hugs').textContent=((people.p1&&people.p1.hugs)||0)+((people.p2&&people.p2.hugs)||0);
@@ -1133,7 +1138,7 @@ document.querySelectorAll('.seq-btn').forEach(b=>{
       tick(dt);draw();
     }
     wasActive=pacActive;
-    requestAnimationFrame(loop);
+    if(pacActive)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
   reset();resize();requestAnimationFrame(loop);
 })();
@@ -1416,7 +1421,7 @@ g2Reset();
 (()=>{
   const cv=$('#snake-canvas');if(!cv)return;const c=cv.getContext('2d');
   const N=20;let cell=20,dpr=1,snake=[],dir={x:1,y:0},queue=[],food=null,obs=[],score=0,eaten=0,level=1,
-      best=ls.get('nr_snake_best')||0,st='ready',acc=0,last=0,wasActive=false,t=0,stars=[];
+      best=ls.get('nr_snake_best')||0,st='ready',acc=0,last=0,wasActive=false,t=0,stars=[],prevS=[];
   for(let i=0;i<36;i++)stars.push({x:Math.random()*N,y:Math.random()*N,a:Math.random()*6});
   const rnd=()=>Math.floor(Math.random()*N);
   const taken=(x,y)=>snake.some(p=>p.x===x&&p.y===y)||obs.some(p=>p.x===x&&p.y===y)||(food&&food.x===x&&food.y===y);
@@ -1434,7 +1439,7 @@ g2Reset();
     $('#snake-state').textContent={ready:'Listo',play:'Jugando',paused:'Pausado',over:'Fin'}[st];
     $('#snake-pause').textContent=st==='paused'?'▶ Seguir':'Ⅱ Pausar';
   }
-  function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};queue=[];score=0;eaten=0;level=1;obs=[];food=null;food=spawnFood();st='ready';hud()}
+  function reset(){prevS=[];snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};queue=[];score=0;eaten=0;level=1;obs=[];food=null;food=spawnFood();st='ready';hud()}
   function turn(dx,dy){
     const l=queue.length?queue[queue.length-1]:dir;
     if(l.x+dx===0&&l.y+dy===0)return;
@@ -1444,6 +1449,7 @@ g2Reset();
   function interval(){return Math.max(60,150-(level-1)*12-snake.length*1.2)}
   function die(){st='over';SND.play('lose');burstAt(cv,['💔','✨'],10);if(score>best){best=score;ls.set('nr_snake_best',best)}hud()}
   function step(){
+    prevS=snake.map(p=>({x:p.x,y:p.y}));
     if(queue.length)dir=queue.shift();
     const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
     if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some((p,i)=>i<snake.length-1&&p.x===h.x&&p.y===h.y)||obs.some(o=>o.x===h.x&&o.y===h.y)){die();return}
@@ -1482,12 +1488,14 @@ g2Reset();
       c.save();c.fillStyle='#fb7185';c.shadowColor='#fb7185';c.shadowBlur=cell*.8;
       heart(c,food.x*cell+cell/2,food.y*cell+cell/2+cell*.05,cell*.3*pulse);c.restore();
     }
-    snake.forEach((p,i)=>{
-      const x=p.x*cell,y=p.y*cell,k=i/Math.max(1,snake.length-1);
+    const fr=st==='play'&&prevS.length?Math.min(1,acc/interval()):1;
+    const at=(p,i)=>{const q=prevS[Math.min(i,prevS.length-1)]||p;return{x:q.x+(p.x-q.x)*fr,y:q.y+(p.y-q.y)*fr}};
+    snake.forEach((s0,i)=>{
+      const p=at(s0,i),x=p.x*cell,y=p.y*cell,k=i/Math.max(1,snake.length-1);
       c.fillStyle=i===0?'#fde047':'hsl('+(330-k*70)+',80%,'+(64-k*20)+'%)';
       rrPath(c,x+1.5,y+1.5,cell-3,cell-3,i===0?cell*.4:cell*.3);c.fill();
     });
-    const h=snake[0];
+    const h=at(snake[0],0);
     const cx=h.x*cell+cell/2,cy=h.y*cell+cell/2,px=-dir.y,py=dir.x;
     c.fillStyle='#1e1b38';
     [-1,1].forEach(sg=>{c.beginPath();c.arc(cx+dir.x*cell*.15+px*sg*cell*.2,cy+dir.y*cell*.15+py*sg*cell*.2,cell*.08,0,Math.PI*2);c.fill()});
@@ -1525,7 +1533,7 @@ g2Reset();
     if(st==='play'){acc+=dt;if(acc>=interval()){acc=0;step()}}
     if(active)draw();
     wasActive=active;
-    requestAnimationFrame(loop);
+    if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
   reset();resize();requestAnimationFrame(loop);
 })();
@@ -1666,7 +1674,7 @@ g2Reset();
     if(st==='play')update(dt);
     if(active)draw();
     wasActive=active;
-    requestAnimationFrame(loop);
+    if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
   reset();resize();requestAnimationFrame(loop);
 })();
@@ -1774,7 +1782,7 @@ g2Reset();
     else if(st==='ready'&&bird)bird.y=H*.45+Math.sin(t*3)*8;
     if(active)draw();
     wasActive=active;
-    requestAnimationFrame(loop);
+    if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
   cv.addEventListener('pointerdown',e=>{e.preventDefault();if(isActive('flappy'))flap()});
   addEventListener('keydown',e=>{if((e.key===' '||e.key==='ArrowUp')&&isActive('flappy')){e.preventDefault();flap()}});
@@ -2107,7 +2115,7 @@ g2Reset();
     if(st==='play')update(dt);
     if(active)draw();
     wasActive=active;
-    requestAnimationFrame(loop);
+    if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
   reset();resize();requestAnimationFrame(loop);
 })();
@@ -2217,7 +2225,7 @@ g2Reset();
     if(st==='play')update(dt);
     if(active)draw();
     wasActive=active;
-    requestAnimationFrame(loop);
+    if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
   }
   reset();resize();requestAnimationFrame(loop);
 })();
