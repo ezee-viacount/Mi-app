@@ -446,11 +446,75 @@ html.locked #lock{display:flex}
 /* === Pantalla completa de juegos === */
 #s-games canvas{touch-action:none}
 #toast{z-index:400}
-.gfs-btn{display:block;margin:0 0 8px auto}
-body.gfs-on{overflow:hidden}
-.game-panel.gfs{position:fixed;inset:0;z-index:300;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 54px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(145deg,var(--bg1),var(--bg2))}
-.game-panel.gfs>.card{margin:0 auto;max-width:none;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:none;background:transparent;border:0;padding:0}
-.game-panel.gfs .gfs-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:320;margin:0;min-height:40px;padding:8px 14px}
-.game-panel.gfs .game-title,.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .inv-pad,.game-panel.gfs .pong-pad{display:none}
-.game-panel.gfs .pac-bar{width:100%}
-.game-panel.gfs .fl-wrap,.game-panel.gfs .brk-wrap{max-width:100%}
+.gfs-btn{display:block;margin:0 0 8px auto;position:relative;z-index:5}
+body.gfs-on{overflow:hidden;overscroll-behavior:none}
+.game-panel.gfs{
+  position:fixed!important;inset:0!important;z-index:300!important;
+  width:100vw;height:100vh;height:100dvh;box-sizing:border-box;
+  overflow:auto;overscroll-behavior:contain;
+  padding:calc(env(safe-area-inset-top,0px) + 56px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);
+  margin:0;border:0;border-radius:0;background:linear-gradient(145deg,var(--bg1),var(--bg2));
+}
+.game-panel.gfs::before,.game-panel.gfs::after,
+.game-panel.gfs>.card::before,.game-panel.gfs>.card::after{display:none!important;content:none!important}
+.game-panel.gfs>.card{
+  width:100%;height:auto;min-height:calc(100% - 2px);max-height:none;
+  justify-content:flex-start;align-items:center;padding:0;margin:0 auto;gap:8px;
+  overflow:visible;box-shadow:none;background:transparent;border:0;border-radius:0;
+}
+.game-panel.gfs>.gfs-btn{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:9999;margin:0;min-height:40px}
+.game-panel.gfs .game-title{display:none!important}
+.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .inv-pad,.game-panel.gfs .pong-pad{display:none}
+.game-panel.gfs .pac-bar{width:100%;flex-shrink:0}
+.game-panel.gfs .fl-wrap,.game-panel.gfs .brk-wrap,.game-panel.gfs .snake-wrap{max-width:100%}
+
+/* === Tetris clásico === */
+.tetris-card{width:100%;}
+.tetris-hud{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.tetris-layout{display:flex;align-items:flex-start;justify-content:center;gap:12px;width:100%;}
+.tetris-board-wrap{flex:0 1 auto;min-width:0;background:#090d1b;border:2px solid #5367a5;border-radius:16px;padding:5px;box-shadow:inset 0 0 24px #02040b,0 8px 24px rgba(20,35,90,.25)}
+#tetris-canvas{display:block;width:auto;height:auto;max-width:100%;touch-action:none;border-radius:9px}
+.tetris-side{width:112px;flex:0 0 112px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.tetris-next{background:var(--in);border:1px solid var(--bd);border-radius:13px;padding:7px;text-align:center}
+.tetris-next span{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--mut)}
+#tetris-next{display:block;width:100%;height:auto;margin:2px auto 0}
+.tetris-theme{border:1px solid var(--bd);background:var(--in);border-radius:12px;padding:8px 4px;text-align:center;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--ro)}
+.tetris-help{font-size:10px;line-height:1.45;color:var(--mut);margin:0;text-align:center}
+.tetris-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:390px;margin:12px auto 0;width:100%}
+.tetris-controls button{min-width:0;height:48px;border:1px solid var(--bd);border-radius:13px;background:var(--in);color:var(--ro);font-size:22px;font-weight:900;touch-action:manipulation}
+.tetris-controls button:active{transform:scale(.94);background:var(--bd)}
+.tetris-actions{justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tetris-status{min-height:20px}
+@media(max-width:420px){.tetris-layout{gap:7px}.tetris-side{width:82px;flex-basis:82px}.tetris-help{font-size:9px}.tetris-controls button{height:44px}}
+
+/* Ajustes de tablero en pantalla completa */
+.game-panel.gfs .tetris-card{justify-content:flex-start}
+.game-panel.gfs .tetris-layout{flex:0 1 auto;min-height:0;align-items:center;max-width:100%}
+.game-panel.gfs .tetris-board-wrap{max-height:none}
+.game-panel.gfs #tetris-canvas{max-height:none;max-width:100%}
+.game-panel.gfs .tetris-controls{margin-top:4px;flex-shrink:0}
+.game-panel.gfs .tetris-controls button{height:44px}
+.game-panel.gfs .memory-head,.game-panel.gfs .memory-stats,.game-panel.gfs .tetris-hud{flex-shrink:0}
+@media(orientation:landscape){
+  .game-panel.gfs>.card{justify-content:center;min-height:100%}
+  .game-panel.gfs .tetris-layout{max-height:calc(100dvh - 174px)}
+  .game-panel.gfs .tetris-side{width:76px;flex-basis:76px;gap:6px}
+  .game-panel.gfs .tetris-help{display:none}
+}
+
+
+/* Progreso, racha compartida y mascota */
+.game-audio-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.streak-pet-card{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,#0ea5e9 10%,var(--card)),color-mix(in srgb,#a78bfa 12%,var(--card)))}
+.streak-label{font-size:10px;letter-spacing:.12em;font-weight:900;color:var(--mut)}
+.streak-count{font-size:18px;color:var(--tx);font-weight:800;margin-top:3px}.streak-count b{font-size:32px;color:var(--ro);font-variant-numeric:tabular-nums}
+.streak-copy p{font-size:12px;color:var(--mut);margin:2px 0 10px;line-height:1.35}
+.achievement-list{display:flex;flex-wrap:wrap;gap:6px}.achievement{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);border-radius:99px;background:var(--in);padding:5px 8px;font-size:10px;font-weight:800;color:var(--tx)}.achievement-empty{font-size:11px;color:var(--mut)}
+.pet-lock{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.pet-lock strong{font-size:11px;color:var(--tx)}.pet-lock small{font-size:9px;line-height:1.3;color:var(--mut)}
+.pet-creature{position:relative;width:76px;height:68px;border-radius:48% 48% 43% 43%;background:linear-gradient(145deg,#a5f3fc,#60a5fa 70%,#818cf8);box-shadow:inset -8px -8px 15px #312e81aa,inset 5px 5px 12px #ffffffaa,0 7px 15px #2563eb44;animation:pet-float 2.4s ease-in-out infinite;filter:grayscale(.85);opacity:.5}
+.pet-creature:before,.pet-creature:after{content:"";position:absolute;top:-9px;width:24px;height:27px;background:linear-gradient(145deg,#a5f3fc,#818cf8);border-radius:65% 65% 30% 30%;z-index:-1}.pet-creature:before{left:7px;transform:rotate(-22deg)}.pet-creature:after{right:7px;transform:rotate(22deg)}
+.pet-creature i,.pet-creature b{position:absolute;top:29px;width:6px;height:8px;background:#172554;border-radius:50%}.pet-creature i{left:23px}.pet-creature b{right:23px}.pet-creature span{position:absolute;left:50%;top:41px;width:15px;height:7px;transform:translateX(-50%);border-bottom:2px solid #172554;border-radius:50%}
+.pet-creature.unlocked{filter:none;opacity:1;animation:pet-float 1.8s ease-in-out infinite,pet-glow 3s ease-in-out infinite}
+.pet-creature.unlocked:before,.pet-creature.unlocked:after{background:linear-gradient(145deg,#fbcfe8,#c084fc)}
+@keyframes pet-float{50%{transform:translateY(-5px) rotate(2deg)}}@keyframes pet-glow{50%{box-shadow:inset -8px -8px 15px #312e81aa,inset 5px 5px 12px #ffffffaa,0 0 22px #c084fc99}}
+@media(max-width:390px){.streak-pet-card{grid-template-columns:minmax(0,1fr) 96px;padding:14px}.pet-creature{transform:scale(.9)}}
