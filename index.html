@@ -100,6 +100,7 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 .accent-choice .swatch{width:17px;height:17px;border-radius:50%;background:var(--swatch);border:2px solid rgba(0,0,0,.08)}
 .accent-choice.active{border:2px solid var(--ro);padding:6px 10px;box-shadow:0 0 0 3px var(--ring)}
 
+
 /* Mini juego: memoria */
 .memory-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
 .memory-stats{display:flex;gap:8px;flex-wrap:wrap}.memory-stat{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:7px 10px;font-size:12px;color:var(--mut)}.memory-stat b{color:var(--ro);font-size:15px}
@@ -108,6 +109,7 @@ nav button.on{box-shadow:inset 0 0 0 1px var(--bd)}
 .memory-card.open{background:color-mix(in srgb,var(--ro) 12%,var(--in));border-color:var(--ro);transform:rotateY(180deg)}
 .memory-card.matched{background:color-mix(in srgb,#22c55e 12%,var(--in));border-color:#86efac;cursor:default}
 .memory-card:disabled{opacity:1}.memory-status{text-align:center;color:var(--mut);font-size:13px;min-height:20px;margin:12px 0 0}
+
 
 /* Experiencia visual renovada: más profundidad, color y movimiento */
 :root{--glass:color-mix(in srgb,var(--card) 88%,transparent);--glow:color-mix(in srgb,var(--ro) 18%,transparent)}
@@ -150,6 +152,7 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
 @media(max-width:380px){.daily-challenge{gap:9px;padding:11px}.daily-challenge .daily-icon{flex-basis:40px;width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.sc.on,.memory-card.matched,#toast.on,#modal .card{animation:none!important}}
 
+
 /* Sala de juegos: controles táctiles y animaciones locales */
 .game-intro{display:flex;align-items:center;gap:13px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 13%,var(--card)))}
 .game-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.game-title p,.game-desc{margin:0 0 10px;color:var(--mut);font-size:13px}.game-pill{font-size:10px;letter-spacing:.12em;font-weight:900;color:var(--ro);border:1px solid var(--bd);border-radius:99px;padding:5px 9px}
@@ -159,6 +162,7 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
 .memory-grid{max-width:390px}.ttt-status{text-align:center;font-weight:800;color:var(--ro);margin:12px}.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto 14px}.ttt-cell{aspect-ratio:1;border:1px solid var(--bd);border-radius:17px;background:var(--in);color:var(--ro);font-size:clamp(32px,10vw,48px);font-weight:900;box-shadow:0 4px 12px rgba(100,30,60,.07);cursor:pointer}.ttt-cell:disabled{opacity:1}.ttt-cell.win{background:color-mix(in srgb,#34d399 15%,var(--in));border-color:#34d399;animation:match-pop .3s ease}
 .reaction-zone{height:116px;border:1px dashed var(--bd);border-radius:18px;background:var(--in);display:grid;place-items:center;font-size:48px;margin:12px 0;user-select:none}.reaction-zone.ready{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-color:#22c55e;cursor:pointer}.reaction-zone.early{background:color-mix(in srgb,#f97316 12%,var(--in))}
 @media(max-width:430px){nav button{font-size:9px}nav button b{font-size:18px}.pac-controls button{width:52px;height:44px}}
+
 </style>
 </head>
 <body>
@@ -300,14 +304,12 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}}
 /*/H*/
 function icsDownload(i){try{
   const dt=ymd(i.date).replace(/-/g,''),end=ymd(new Date(i.date.getTime()+864e5)).replace(/-/g,'');
-  const esc=t=>String(t||'').replace(/[,;
-]/g,' ');
+  const esc=t=>String(t||'').replace(/[,;\n]/g,' ');
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nuestro Rincon//ES','BEGIN:VEVENT','UID:'+i.id+'-'+dt+'@nuestrorincon',
     'DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+esc(i.emoji+' '+i.title)];
   if(i.repeat)lines.push('RRULE:FREQ=YEARLY');
   lines.push('END:VEVENT','END:VCALENDAR');
-  const a=el('a');a.href=URL.createObjectURL(new Blob([lines.join('
-')],{type:'text/calendar'}));a.download=i.title.replace(/[^\wà-ÿ ]+/g,'').trim().slice(0,40)+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Descargado 📥 Ábrelo para agregarlo al calendario')}catch(e){toast('No se pudo descargar')}}
+  const a=el('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}));a.download=i.title.replace(/[^\w\u00e0-\u00ff ]+/g,'').trim().slice(0,40)+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Descargado 📥 Ábrelo para agregarlo al calendario')}catch(e){toast('No se pudo descargar')}}
 function renderMoods(){const box=$('#moods');box.textContent='';
   ['p1','p2'].forEach(s=>{const p=people[s]||{};const r=el('div','mood');r.appendChild(el('div','e',p.emoji||(s==='p1'?'💖':'🧡')));
     const t=el('div');t.appendChild(el('b','',slotName(s)+(me&&me.slot===s?' (tú)':'')));t.appendChild(el('small','',p.mood?p.mood+(p.moodAt?' · '+ago(p.moodAt):''):(p.name?'En línea':'Esperando a que entre...')));r.appendChild(t);box.appendChild(r)});
@@ -514,6 +516,7 @@ $('#random-plan').onclick=()=>{
   result.textContent='✨ '+(chosen.cat||'')+' '+chosen.text;
 };
 
+
 // Mini juego local de memoria: no utiliza Firebase ni guarda datos personales.
 const MEMORY_SYMBOLS=['💖','🎧','🌙','🐻','🍓','⭐','🧸','🌷'];
 let memoryCards=[],memoryOpen=[],memoryMatched=new Set(),memoryMoves=0,memoryLocked=false,memoryRound=0;
@@ -664,8 +667,7 @@ $('#in-ns').oninput=e=>{noteFilter=e.target.value.trim().toLowerCase();renderNot
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 $('#install').onclick=async()=>{if(!deferredPrompt)return toast('Si no aparece el diálogo, usa el menú del navegador → "Añadir a pantalla de inicio"');deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null};
 // Salir de la sala
-$('#leave').onclick=()=>{if(!confirm('¿Salir de esta sala?
-Se borrará tu perfil de ESTE dispositivo (la sala y sus datos siguen en la nube). Podrás volver a entrar con el enlace.'))return;try{localStorage.removeItem('nr_me');localStorage.removeItem('nr_room')}catch(e){}location.hash='';location.reload()};
+$('#leave').onclick=()=>{if(!confirm('¿Salir de esta sala?\nSe borrará tu perfil de ESTE dispositivo (la sala y sus datos siguen en la nube). Podrás volver a entrar con el enlace.'))return;try{localStorage.removeItem('nr_me');localStorage.removeItem('nr_room')}catch(e){}location.hash='';location.reload()};
 
 // Arranque y soporte offline
 if('serviceWorker' in navigator)addEventListener('load',()=>{
