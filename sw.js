@@ -1,5 +1,5 @@
 /* Nuestro Rincón · service worker (offline básico, sin costo) */
-const V = 'nr-v3';
+const V = 'nr-v4';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -56,4 +56,18 @@ self.addEventListener('fetch', e => {
       })
     );
   }
+});
+
+// Al tocar un aviso: abre la app (o la trae al frente) y va a la pestaña que corresponde
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const tab = (e.notification.data && e.notification.data.tab) || '';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if ('focus' in c) { c.postMessage({ type: 'goTab', tab }); return c.focus(); }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
+  );
 });

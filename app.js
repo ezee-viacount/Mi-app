@@ -282,8 +282,8 @@ function listenRoom(targetRoom){
     const nextPeople={};
     s.docs.forEach(x=>{
       const v=x.data(),old=first[x.id],oldT=firstT[x.id];
-      if(started&&old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();buzz();toast('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo')}
-      if(started&&oldT!==undefined&&me&&x.id!==me.slot&&(v.thinks||0)>oldT){buzz();toast('💭 '+(v.name||'Tu pareja')+' piensa en ti')}
+      if(started&&old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();buzz();toast('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo');sysNotify('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo','home')}
+      if(started&&oldT!==undefined&&me&&x.id!==me.slot&&(v.thinks||0)>oldT){buzz();toast('💭 '+(v.name||'Tu pareja')+' piensa en ti');sysNotify('💭 '+(v.name||'Tu pareja')+' piensa en ti','home')}
       first[x.id]=v.hugs||0;firstT[x.id]=v.thinks||0;nextPeople[x.id]=v;
     });
     people=nextPeople;peopleLoaded=true;if(!s.metadata.fromCache)started=true;
@@ -360,7 +360,7 @@ function notifyNew(s,st,tab,msg,mine){
     if(ch.type!=='added'||ch.doc.metadata.hasPendingWrites)return;
     const d=ch.doc.data();if(!me||mine(d))return;
     if(curTab===tab&&document.visibilityState==='visible')return;
-    toast(msg(d));buzz();badgeN[tab]=(badgeN[tab]||0)+1;setBadge(tab,badgeN[tab]);
+    toast(msg(d));sysNotify(msg(d),tab);buzz();badgeN[tab]=(badgeN[tab]||0)+1;setBadge(tab,badgeN[tab]);
   });
 }
 function goTab(t){
@@ -2284,6 +2284,18 @@ $('#f-cpn').onsubmit=async e=>{
 
 /* === FOTOS (por enlace) === */
 function safeUrl(u){try{const p=new URL(String(u||''));return ['http:','https:'].includes(p.protocol)?p.href:''}catch(e){return ''}}
+function imgSrc(href){
+  try{
+    const u=new URL(href),h=u.hostname.replace(/^www\./,'');
+    if(h==='drive.google.com'||h==='docs.google.com'){
+      const m=u.pathname.match(/\/d\/([\w-]+)/),id=m?m[1]:u.searchParams.get('id');
+      if(id)return 'https://drive.google.com/thumbnail?id='+id+'&sz=w1000';
+    }
+    if(h==='dropbox.com'){u.searchParams.delete('dl');u.searchParams.set('raw','1');return u.href}
+    if(h==='imgur.com'){const m=u.pathname.match(/^\/([A-Za-z0-9]{5,8})$/);if(m)return 'https://i.imgur.com/'+m[1]+'.jpg'}
+  }catch(e){}
+  return href;
+}
 function renderPhotos(){
   const box=$('#photos');if(!box)return;box.textContent='';
   if(!photos.length){box.appendChild(el('p','empty','Todavía no hay fotos. 📸'));return}
@@ -2291,8 +2303,8 @@ function renderPhotos(){
   photos.forEach(p=>{
     const href=safeUrl(p.url);if(!href)return;
     const c=el('div','ph'),a=el('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
-    const img=el('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=p.caption||'Foto';img.src=href;
-    img.onerror=()=>{a.textContent='🖼️';a.className='pl'};
+    const img=el('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=p.caption||'Foto';img.src=imgSrc(href);
+    img.onerror=()=>{a.textContent='🖼️ Abrir foto';a.className='pl'};
     a.appendChild(img);c.appendChild(a);
     const pc=el('div','pc');
     if(me&&p.slot===me.slot){const x=el('button','x','✕');x.type='button';x.onclick=()=>{if(confirm('¿Quitar esta foto?'))deleteDoc(doc(db,'rooms',room,'photos',p.id)).catch(()=>toast('No se pudo borrar'))};pc.appendChild(x)}
@@ -2667,6 +2679,33 @@ function beat(){
   setDoc(doc(db,'rooms',room,'people',me.slot),{seen:Date.now()},{merge:true}).catch(()=>{});
 }
 setInterval(beat,60000);
+
+/* === AVISOS DEL TELÉFONO (sin servidor: funcionan con la app abierta o en segundo plano) === */
+const NOTI={ok(){return 'Notification' in window&&Notification.permission==='granted'&&ls.get('nr_notif')!==false}};
+function sysNotify(body,tab){
+  if(document.visibilityState==='visible'||!NOTI.ok())return;
+  const title='Nuestro Rincón',opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'nr-'+(tab||'x'),renotify:true,data:{tab:tab||''}};
+  const fallback=()=>{try{new Notification(title,opt)}catch(e){}};
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,opt):fallback()).catch(fallback);
+    else fallback();
+  }catch(e){}
+}
+function renderNoti(){
+  const b=$('#noti-btn');if(!b)return;
+  if(!('Notification' in window)){b.textContent='No disponible en este navegador';b.disabled=true;return}
+  if(Notification.permission==='denied'){b.textContent='🔕 Bloqueados en el navegador';b.disabled=true;return}
+  b.textContent=NOTI.ok()?'🔔 Activados · tocar para desactivar':'🔔 Activar avisos';
+}
+$('#noti-btn').onclick=async()=>{
+  if(NOTI.ok()){ls.set('nr_notif',false);renderNoti();return toast('Avisos desactivados')}
+  let p=Notification.permission;
+  if(p!=='granted'){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p==='granted'){ls.set('nr_notif',true);toast('Avisos activados 🔔')}
+  renderNoti();
+};
+renderNoti();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='goTab'&&e.data.tab)goTab(e.data.tab)})}catch(e){}
 
 /* === ESCRIBIENDO... === */
 let typAt=0;

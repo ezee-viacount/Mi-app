@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Nuestro Rincón · reglas de Firestore
+//
+// Cómo funciona la privacidad de la app:
+//  - Cada pareja tiene una sala con un código de 10 letras/números que no se puede adivinar.
+//  - Estas reglas solo dejan entrar a quien ya inició sesión (la app lo hace sola, de forma anónima),
+//    y solo a las colecciones que la app usa, dentro de una sala con código válido.
+//  - No se puede listar "todas las salas": hay que conocer el código.
+//  - Las reglas NO distinguen entre "tú" y "tu pareja" (la app usa sesión anónima),
+//    así que el código de la sala es lo que protege los datos: no lo compartan con nadie.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Código de sala: solo A-Z y 0-9, de 8 a 12 caracteres (la app genera de 10).
+    // Si tu sala actual tiene un código más corto, cambia el 8 por un número menor.
+    function validRoom(room) {
+      return room.matches('^[A-Z0-9]{8,12}$');
+    }
+
+    function validColl(coll) {
+      return coll in [
+        'people', 'meta', 'notes', 'bucket', 'events', 'capsules', 'links', 'jar',
+        'songs', 'moments', 'coupons', 'photos', 'places', 'quiz', 'answers', 'emotions'
+      ];
+    }
+
+    // Evita documentos enormes o con demasiados campos
+    function sizeOk() {
+      return request.resource.data.keys().size() <= 40;
+    }
+
+    match /rooms/{room}/{coll}/{docId} {
+      allow read, delete: if signedIn() && validRoom(room) && validColl(coll);
+      allow create, update: if signedIn() && validRoom(room) && validColl(coll) && sizeOk();
+    }
+
+    // Todo lo demás queda bloqueado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
