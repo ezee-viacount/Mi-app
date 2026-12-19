@@ -270,7 +270,9 @@ const inviteUrl=()=>((location.origin&&location.origin!=='null')?location.origin
 
 function patchMe(obj){if(!me||!db){toast('Todavía preparando el espacio...');return Promise.resolve(false)}
   try{
-    const pending=setDoc(doc(db,'rooms',room,'people',me.slot),obj,{merge:true});
+    const payload={...obj};
+    if(me.uid)payload.ownerUid=me.uid;
+    const pending=setDoc(doc(db,'rooms',room,'people',me.slot),payload,{merge:true});
     pending.catch(e=>{console.error('Error al sincronizar perfil:',e);toast('No se pudo sincronizar el cambio')});
     return Promise.resolve(true);
   }catch(e){console.error(e);toast('No se pudo guardar');return Promise.resolve(false)}}
@@ -306,8 +308,7 @@ function icsDownload(i){try{
     'DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+esc(i.emoji+' '+i.title)];
   if(i.repeat)lines.push('RRULE:FREQ=YEARLY');
   lines.push('END:VEVENT','END:VCALENDAR');
-  const a=el('a');a.href=URL.createObjectURL(new Blob([lines.join('
-')],{type:'text/calendar'}));a.download=i.title.replace(/[^\wà-ÿ ]+/g,'').trim().slice(0,40)+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Descargado 📥 Ábrelo para agregarlo al calendario')}catch(e){toast('No se pudo descargar')}}
+  const a=el('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/calendar'}));a.download=i.title.replace(/[^\wà-ÿ ]+/g,'').trim().slice(0,40)+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Descargado 📥 Ábrelo para agregarlo al calendario')}catch(e){toast('No se pudo descargar')}}
 function renderMoods(){const box=$('#moods');box.textContent='';
   ['p1','p2'].forEach(s=>{const p=people[s]||{};const r=el('div','mood');r.appendChild(el('div','e',p.emoji||(s==='p1'?'💖':'🧡')));
     const t=el('div');t.appendChild(el('b','',slotName(s)+(me&&me.slot===s?' (tú)':'')));t.appendChild(el('small','',p.mood?p.mood+(p.moodAt?' · '+ago(p.moodAt):''):(p.name?'En línea':'Esperando a que entre...')));r.appendChild(t);box.appendChild(r)});
@@ -444,16 +445,25 @@ function listen(){
   onSnapshot(query(collection(db,'rooms',room,'links'),orderBy('at','desc')),s=>{savedLinks=s.docs.map(x=>({...x.data(),id:x.id}));renderLinks()},()=>toast('No se pudieron cargar los enlaces'));
   watchAnswer();
 }
-function slotTaken(s){const p=people[s];return !!(p&&p.name&&!(me&&me.slot===s))}
+let currentUid='';
+function slotOwner(s){const p=people[s];return p&&p.name?p:null}
+function isOtherOccupied(s){
+  const p=slotOwner(s);
+  if(!p)return false;
+  const myUid=currentUid||(me&&me.uid)||'';
+  if(p.ownerUid&&myUid)return p.ownerUid!==myUid;
+  return !(me&&me.slot===s);
+}
+function slotTaken(s){return isOtherOccupied(s)}
 function refreshSlots(){if($('#modal').classList.contains('hide'))return;
-  const bothTaken=slotTaken('a')&&slotTaken('b');
+  const bothTaken=isOtherOccupied('p1')&&isOtherOccupied('p2');
   document.querySelectorAll('input[name=slot]').forEach(r=>{
-    const t=slotTaken(r.value),l=r.closest('label');
+    const t=isOtherOccupied(r.value),l=r.closest('label'),owner=slotOwner(r.value);
     r.disabled=t;
     l.classList.toggle('off',t);
     l.style.pointerEvents=t?'none':'';
-    l.style.opacity=t?'.48':'';
-    l.querySelector('small').textContent=t?'Ocupado por '+people[r.value].name:'Libre';
+    l.style.opacity=t?'.45':'';
+    l.querySelector('small').textContent=t?'Ocupado por '+owner.name:(owner?'Tu lugar ('+owner.name+')':'Libre');
   });
   const c=document.querySelector('input[name=slot]:checked');
   if(!c||c.disabled){
@@ -462,12 +472,19 @@ function refreshSlots(){if($('#modal').classList.contains('hide'))return;
     if(f)f.checked=true;
   }
   const goBtn=$('#go');
-  if(goBtn){goBtn.disabled=bothTaken;goBtn.style.opacity=bothTaken?'.5':'';goBtn.textContent=bothTaken?'Sala llena (2/2)':'Entrar a la sala';}
+  if(goBtn){goBtn.disabled=bothTaken;goBtn.style.opacity=bothTaken?'.5':'';goBtn.textContent=bothTaken?'Sala llena (2/2)':'Entrar';}
 }
-function openModal(){document.body.classList.add('lock');$('#in-name').value=me?me.name:'';if(me)document.querySelector('input[name=slot][value='+me.slot+']').checked=true;$('#modal').classList.remove('hide');refreshSlots();setTimeout(()=>$('#in-name').focus(),80)}
+function openModal(){document.body.classList.add('lock');$('#in-name').value=me?me.name:'';
+  if(me){const curInput=document.querySelector('input[name=slot][value="'+me.slot+'"]');if(curInput&&!isOtherOccupied(me.slot))curInput.checked=true}
+  $('#modal').classList.remove('hide');refreshSlots();setTimeout(()=>$('#in-name').focus(),80)}
 $('#in-name').oninput=refreshSlots;
-$('#go').onclick=()=>{const n=$('#in-name').value.trim();if(!n)return toast('Escribe tu nombre o apodo');const sel=document.querySelector('input[name=slot]:checked');if(!sel||sel.disabled||slotTaken(sel.value))return toast('Ese lugar ya está ocupado 🔒');me={name:n,slot:sel.value};ls.set('nr_me',me);
-  $('#modal').classList.add('hide');document.body.classList.remove('lock');renderAll();const t=setInterval(()=>{if(started){clearInterval(t);patchMe({name:n})}},300)};
+$('#go').onclick=()=>{const n=$('#in-name').value.trim();if(!n)return toast('Escribe tu nombre o apodo');
+  const sel=document.querySelector('input[name=slot]:checked');
+  if(!sel||sel.disabled||isOtherOccupied(sel.value)){refreshSlots();return toast('Ese lugar ya está ocupado 🔒')}
+  const uid=currentUid||(me&&me.uid)||'';
+  me={name:n,slot:sel.value,uid};ls.set('nr_me',me);
+  $('#modal').classList.add('hide');document.body.classList.remove('lock');renderAll();
+  const t=setInterval(()=>{if(started){clearInterval(t);patchMe({name:n})}},300)};
 $('#edit-me').onclick=openModal;
 function goTab(t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',x.id==='s-'+t));$('main').scrollTop=0}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
@@ -679,8 +696,7 @@ $('#in-ns').oninput=e=>{noteFilter=e.target.value.trim().toLowerCase();renderNot
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 $('#install').onclick=async()=>{if(!deferredPrompt)return toast('Si no aparece el diálogo, usa el menú del navegador → "Añadir a pantalla de inicio"');deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null};
 // Salir de la sala
-$('#leave').onclick=()=>{if(!confirm('¿Salir de esta sala?
-Se borrará tu perfil de ESTE dispositivo (la sala y sus datos siguen en la nube). Podrás volver a entrar con el enlace.'))return;try{localStorage.removeItem('nr_me');localStorage.removeItem('nr_room')}catch(e){}location.hash='';location.reload()};
+$('#leave').onclick=()=>{if(!confirm('¿Salir de esta sala?\nSe borrará tu perfil de ESTE dispositivo (la sala y sus datos siguen en la nube). Podrás volver a entrar con el enlace.'))return;try{localStorage.removeItem('nr_me');localStorage.removeItem('nr_room')}catch(e){}location.hash='';location.reload()};
 
 // Arranque y soporte offline
 if('serviceWorker' in navigator)addEventListener('load',()=>{
@@ -708,7 +724,11 @@ else{
       }
       const auth=getAuth(app);
       onAuthStateChanged(auth,user=>{
-        if(user){listen();updateConnectionLabel()}
+        if(user){
+          currentUid=user.uid;
+          if(me&&me.uid!==user.uid){me.uid=user.uid;ls.set('nr_me',me)}
+          listen();updateConnectionLabel()
+        }
         else if(navigator.onLine){
           signInAnonymously(auth).catch(e=>{
             console.error('No se pudo iniciar sesión:',e);
