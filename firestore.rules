@@ -26,7 +26,7 @@ service cloud.firestore {
     function validColl(coll) {
       return coll in [
         'people', 'meta', 'notes', 'bucket', 'events', 'capsules', 'links', 'jar',
-        'songs', 'moments', 'coupons', 'photos', 'places', 'quiz', 'answers', 'emotions'
+        'songs', 'movies', 'moments', 'coupons', 'photos', 'places', 'quiz', 'answers', 'emotions'
       ];
     }
 
