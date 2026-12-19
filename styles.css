@@ -442,3 +442,15 @@ html.locked #lock{display:flex}
 .mv.done b{opacity:.65;text-decoration:line-through;text-decoration-thickness:1px}
 .mv-h{display:flex;gap:2px;margin-top:4px}.mv-h button{border:0;background:none;padding:2px;font-size:18px;cursor:pointer;line-height:1}
 .mv-st{flex:none;border:1px solid var(--bd);background:var(--in);color:var(--ro);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* === Pantalla completa de juegos === */
+#s-games canvas{touch-action:none}
+#toast{z-index:400}
+.gfs-btn{display:block;margin:0 0 8px auto}
+body.gfs-on{overflow:hidden}
+.game-panel.gfs{position:fixed;inset:0;z-index:300;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 54px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(145deg,var(--bg1),var(--bg2))}
+.game-panel.gfs>.card{margin:0 auto;max-width:none;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:none;background:transparent;border:0;padding:0}
+.game-panel.gfs .gfs-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:320;margin:0;min-height:40px;padding:8px 14px}
+.game-panel.gfs .game-title,.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .inv-pad,.game-panel.gfs .pong-pad{display:none}
+.game-panel.gfs .pac-bar{width:100%}
+.game-panel.gfs .fl-wrap,.game-panel.gfs .brk-wrap{max-width:100%}
