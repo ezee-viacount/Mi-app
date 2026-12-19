@@ -217,8 +217,8 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* >>> PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE <<< */
 const firebaseConfig={
@@ -251,8 +251,12 @@ const slotName=s=>(people[s]&&people[s].name)||(s==='p1'?'Pareja 1':'Pareja 2');
 const R=p=>room+'/'+p;
 const inviteUrl=()=>((location.origin&&location.origin!=='null')?location.origin+location.pathname:location.href.split('#')[0])+'#'+room;
 
-async function patchMe(obj){if(!me||!started){toast('Todavía conectando...');return false}
-  try{await setDoc(doc(db,'rooms',room,'people',me.slot),obj,{merge:true});return true}catch(e){toast('No se pudo guardar');return false}}
+function patchMe(obj){if(!me||!db){toast('Todavía preparando el espacio...');return Promise.resolve(false)}
+  try{
+    const pending=setDoc(doc(db,'rooms',room,'people',me.slot),obj,{merge:true});
+    pending.catch(e=>{console.error('Error al sincronizar perfil:',e);toast('No se pudo sincronizar el cambio')});
+    return Promise.resolve(true);
+  }catch(e){console.error(e);toast('No se pudo guardar');return Promise.resolve(false)}}
 
 /*H*/
 const p2=n=>String(n).padStart(2,'0');
@@ -396,14 +400,23 @@ function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods()}
 function renderAll(){renderMoods();renderNotes();renderBucket();renderDates();renderCapsules();renderLinks();renderQuestion();tick();$('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Código de la sala: '+(room||'—')+' · Guárdalo para volver a entrar desde cualquier dispositivo.';
   if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10)}
 
+let networkOnline=navigator.onLine;
+function updateConnectionLabel(){
+  const c=$('#conn');if(!c)return;
+  if(!networkOnline){c.textContent='● Sin internet · cambios guardados';c.className='badge';return}
+  if(!db){c.textContent='Preparando datos...';return}
+  c.textContent=started?'● En vivo':'Conectando...';
+  c.className=started?'badge ok':'badge';
+}
 function listen(){
-  const bad=()=>{$('#conn').textContent='Sin sincronización'};
-  onSnapshot(collection(db,'rooms',room,'people'),s=>{
+  const bad=()=>{$('#conn').textContent=networkOnline?'Sin sincronización':'● Sin internet · cambios guardados'};
+  onSnapshot(collection(db,'rooms',room,'people'),{includeMetadataChanges:true},s=>{
     s.docs.forEach(x=>{const v=x.data(),old=first[x.id],oldT=firstT[x.id];
       if(started&&old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();buzz();toast('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo')}
       if(started&&oldT!==undefined&&me&&x.id!==me.slot&&(v.thinks||0)>oldT){buzz();toast('💭 '+(v.name||'Tu pareja')+' está pensando en ti')}
       first[x.id]=v.hugs||0;firstT[x.id]=v.thinks||0;people[x.id]=v});
-    if(!s.metadata.fromCache){started=true;const c=$('#conn');c.textContent='● En vivo';c.className='badge ok'}renderMoods();refreshSlots()},bad);
+    if(!s.metadata.fromCache){started=true}
+    updateConnectionLabel();renderMoods();refreshSlots()},bad);
   onSnapshot(doc(db,'rooms',room,'meta','main'),s=>{meta=s.exists()?s.data():{};renderAll()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes()},()=>{});
   onSnapshot(query(collection(db,'rooms',room,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket()},()=>{});
@@ -429,46 +442,49 @@ MOODS.forEach(([e,t])=>{const c=el('span','chip',e+' '+t);c.onclick=()=>{patchMe
 $('#f-mood').onsubmit=e=>{e.preventDefault();const v=$('#in-mood').value.trim();if(!v)return;$('#in-mood').value='';patchMe({emoji:'💬',mood:v,moodAt:Date.now()})};
 $('#hug').onclick=()=>{if(!me)return toast('Primero elige tu nombre');hearts();patchMe({hugs:increment(1),lastHugAt:Date.now(),name:me.name}).then(ok=>ok&&toast('Abrazo enviado 🤗'))};
 $('#think').onclick=()=>{if(!me)return toast('Primero elige tu nombre');patchMe({thinks:increment(1),lastThinkAt:Date.now(),name:me.name}).then(ok=>ok&&toast('💭 Le avisaste a tu pareja que piensas en ella/él'))};
-$('#f-q').onsubmit=async e=>{e.preventDefault();const t=$('#in-q').value.trim();if(!t||!me)return;
-  try{await setDoc(doc(db,'rooms',room,'answers',ansKey||todayKey()),{[me.slot]:{text:t,name:me.name,at:Date.now()}},{merge:true});toast('Respuesta guardada ♥')}catch(x){toast('No se pudo guardar')}};
-$('#f-ev').onsubmit=async e=>{e.preventDefault();const t=$('#in-evt').value.trim(),d=$('#in-evd').value;if(!t)return toast('Ponle un nombre');if(!d)return toast('Elige una fecha');
-  try{await addDoc(collection(db,'rooms',room,'events'),{title:t,date:d,emoji:$('#in-eve').value,repeat:$('#in-evr').checked?'year':'none',by:me?me.name:'',at:Date.now()});
-    $('#in-evt').value='';$('#in-evd').value='';$('#in-evr').checked=false;toast('Fecha agregada ✓')}catch(x){toast('No se pudo guardar')}};
+$('#f-q').onsubmit=e=>{e.preventDefault();const t=$('#in-q').value.trim();if(!t||!me||!db)return;
+  try{const op=setDoc(doc(db,'rooms',room,'answers',ansKey||todayKey()),{[me.slot]:{text:t,name:me.name,at:Date.now()}},{merge:true});toast(navigator.onLine?'Respuesta guardada ♥':'Respuesta guardada aquí; se sincronizará al volver internet 📥');op.catch(x=>{console.error(x);toast('No se pudo sincronizar la respuesta')})}catch(x){toast('No se pudo guardar')}};
+$('#f-ev').onsubmit=e=>{e.preventDefault();const t=$('#in-evt').value.trim(),d=$('#in-evd').value;if(!t)return toast('Ponle un nombre');if(!d)return toast('Elige una fecha');if(!db)return toast('La app todavía se está preparando');
+  try{const op=addDoc(collection(db,'rooms',room,'events'),{title:t,date:d,emoji:$('#in-eve').value,repeat:$('#in-evr').checked?'year':'none',by:me?me.name:'',at:Date.now()});
+    $('#in-evt').value='';$('#in-evd').value='';$('#in-evr').checked=false;toast(navigator.onLine?'Fecha guardada ✓':'Fecha guardada aquí; se sincronizará al volver internet 📥');op.catch(x=>{console.error(x);toast('No se pudo sincronizar la fecha')})}catch(x){toast('No se pudo guardar')}};
 const capMin=new Date();capMin.setDate(capMin.getDate()+1);$('#cap-date').min=ymd(capMin);
-$('#f-cap').onsubmit=async e=>{
+$('#f-cap').onsubmit=e=>{
   e.preventDefault();
   const text=$('#cap-text').value.trim(),unlockDate=$('#cap-date').value;
   if(!me)return toast('Primero entra a la sala con tu nombre');
   if(!text)return toast('Escribe el mensaje de la cápsula');
   if(!unlockDate)return toast('Elige cuándo se abrirá');
   if(unlockDate<=todayKey())return toast('La cápsula tiene que abrirse en una fecha futura');
+  if(!db)return toast('La app todavía se está preparando');
   try{
-    await addDoc(collection(db,'rooms',room,'capsules'),{text,unlockDate,by:me.name,slot:me.slot,createdAt:Date.now()});
-    $('#cap-text').value='';$('#cap-date').value='';toast('Cápsula guardada para el futuro 🕰️');
+    const op=addDoc(collection(db,'rooms',room,'capsules'),{text,unlockDate,by:me.name,slot:me.slot,createdAt:Date.now()});
+    $('#cap-text').value='';$('#cap-date').value='';toast(navigator.onLine?'Cápsula guardada para el futuro 🕰️':'Cápsula guardada aquí; se sincronizará al volver internet 📥');
+    op.catch(err=>{console.error(err);toast('No se pudo sincronizar la cápsula')});
   }catch(err){toast('No se pudo guardar la cápsula')}
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshClock()});
-$('#save-date').onclick=async()=>{const v=$('#in-date').value;if(!v)return toast('Elige una fecha');
-  try{await setDoc(doc(db,'rooms',room,'meta','main'),{startDate:v},{merge:true});toast('Fecha guardada ♥')}catch(e){toast('No se pudo guardar la fecha')}};
+$('#save-date').onclick=()=>{const v=$('#in-date').value;if(!v)return toast('Elige una fecha');if(!db)return toast('La app todavía se está preparando');
+  try{const op=setDoc(doc(db,'rooms',room,'meta','main'),{startDate:v},{merge:true});toast(navigator.onLine?'Fecha guardada ♥':'Fecha guardada aquí; se sincronizará al volver internet 📥');op.catch(e=>{console.error(e);toast('No se pudo sincronizar la fecha')})}catch(e){toast('No se pudo guardar la fecha')}};
 $('#copy').onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(inviteUrl());toast('Enlace copiado ✓')}else{const t=el('textarea');t.value=inviteUrl();t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?'Enlace copiado ✓':'Mantén presionado el enlace para copiarlo')}}catch(e){toast('Mantén presionado el enlace para copiarlo')}};
 $('#share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Nuestro Rincón',url:inviteUrl()})}catch(e){}}else $('#copy').click()};
 Object.entries(COLORS).forEach(([n,c])=>{const i=el('i');i.style.setProperty('--c',c);i.title=n;if(c===color)i.className='on';i.onclick=()=>{color=c;document.querySelectorAll('#cols i').forEach(x=>x.classList.toggle('on',x===i))};$('#cols').appendChild(i)});
-$('#f-note').onsubmit=async e=>{e.preventDefault();const t=$('#in-note').value.trim();if(!t||!me)return;$('#in-note').value='';
-  try{await addDoc(collection(db,'rooms',room,'notes'),{text:t,author:me.name,slot:me.slot,color,at:Date.now()});toast('Nota publicada ♥')}catch(x){toast('No se pudo publicar')}};
-$('#f-link').onsubmit=async e=>{
+$('#f-note').onsubmit=e=>{e.preventDefault();const t=$('#in-note').value.trim();if(!t||!me||!db)return;
+  try{const op=addDoc(collection(db,'rooms',room,'notes'),{text:t,author:me.name,slot:me.slot,color,at:Date.now()});$('#in-note').value='';toast(navigator.onLine?'Nota publicada ♥':'Nota guardada aquí; se sincronizará al volver internet 📥');op.catch(x=>{console.error(x);toast('No se pudo sincronizar la nota')})}catch(x){toast('No se pudo publicar')}};
+$('#f-link').onsubmit=e=>{
   e.preventDefault();
-  if(!me)return toast('Primero entra a la sala con tu nombre');
+  if(!me)return toast('Primero entra a la sala con tu nombre');if(!db)return toast('La app todavía se está preparando');
   const title=$('#link-title').value.trim(),raw=$('#link-url').value.trim(),note=$('#link-note').value.trim();
   let parsed;
   try{parsed=new URL(raw)}catch(err){return toast('Ese enlace no parece válido')}
   if(!['http:','https:'].includes(parsed.protocol))return toast('Solo se permiten enlaces web seguros (https) o http');
   try{
-    await addDoc(collection(db,'rooms',room,'links'),{title,url:parsed.href,note,by:me.name,slot:me.slot,at:Date.now()});
-    $('#link-title').value='';$('#link-url').value='';$('#link-note').value='';toast('Enlace guardado en el álbum 🔗');
+    const op=addDoc(collection(db,'rooms',room,'links'),{title,url:parsed.href,note,by:me.name,slot:me.slot,at:Date.now()});
+    $('#link-title').value='';$('#link-url').value='';$('#link-note').value='';toast(navigator.onLine?'Enlace guardado en el álbum 🔗':'Enlace guardado aquí; se sincronizará al volver internet 📥');
+    op.catch(err=>{console.error(err);toast('No se pudo sincronizar el enlace')});
   }catch(err){toast('No se pudo guardar el enlace')}
 };
-$('#f-b').onsubmit=async e=>{e.preventDefault();const t=$('#in-b').value.trim();if(!t)return;$('#in-b').value='';
-  try{await addDoc(collection(db,'rooms',room,'bucket'),{text:t,cat:$('#cat').value.split(' ')[0],done:false,by:me?me.name:'',at:Date.now()})}catch(x){toast('No se pudo guardar')}};
+$('#f-b').onsubmit=e=>{e.preventDefault();const t=$('#in-b').value.trim();if(!t||!db)return;
+  try{const op=addDoc(collection(db,'rooms',room,'bucket'),{text:t,cat:$('#cat').value.split(' ')[0],done:false,by:me?me.name:'',at:Date.now()});$('#in-b').value='';toast(navigator.onLine?'Plan guardado ✓':'Plan guardado aquí; se sincronizará al volver internet 📥');op.catch(x=>{console.error(x);toast('No se pudo sincronizar el plan')})}catch(x){toast('No se pudo guardar')}};
 document.querySelectorAll('#flt .chip').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');c.onclick=()=>{filter=c.dataset.f;renderBucket()};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}});
 $('#random-plan').onclick=()=>{
   const pending=bucket.filter(b=>!b.done);
@@ -576,8 +592,12 @@ $('#install').onclick=async()=>{if(!deferredPrompt)return toast('Si no aparece e
 // Salir de la sala
 $('#leave').onclick=()=>{if(!confirm('¿Salir de esta sala?\nSe borrará tu perfil de ESTE dispositivo (la sala y sus datos siguen en la nube). Podrás volver a entrar con el enlace.'))return;try{localStorage.removeItem('nr_me');localStorage.removeItem('nr_room')}catch(e){}location.hash='';location.reload()};
 
-// Arranque
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// Arranque y soporte offline
+if('serviceWorker' in navigator)addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('No se pudo registrar el modo offline:',e));
+});
+addEventListener('online',()=>{networkOnline=true;updateConnectionLabel()});
+addEventListener('offline',()=>{networkOnline=false;updateConnectionLabel();toast('Sin internet. Los cambios quedarán pendientes de sincronizar 📥')});
 setInterval(tick,1000);setInterval(refreshClock,60000);
 if(firebaseConfig.apiKey==='PEGA_AQUI'){$('#conn').textContent='Falta la configuración de Firebase'}
 else{
@@ -585,9 +605,30 @@ else{
   me=ls.get('nr_me');renderAll();
   if(!me)openModal();
   (async()=>{
-    const limit=setTimeout(()=>{if(!started)$('#conn').textContent='Tardando en conectar... revisa tu internet'},12000);
-    try{const app=initializeApp(firebaseConfig);db=getFirestore(app);await signInAnonymously(getAuth(app));listen()}
-    catch(e){clearTimeout(limit);$('#conn').textContent='Error: '+(e&&e.code?e.code:'conexión');console.error(e)}
+    try{
+      const app=initializeApp(firebaseConfig);
+      try{
+        db=initializeFirestore(app,{
+          localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})
+        });
+      }catch(cacheError){
+        console.warn('No se pudo activar la caché persistente; se usa Firestore normal:',cacheError);
+        const {getFirestore}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+        db=getFirestore(app);
+      }
+      const auth=getAuth(app);
+      onAuthStateChanged(auth,user=>{
+        if(user){listen();updateConnectionLabel()}
+        else if(navigator.onLine){
+          signInAnonymously(auth).catch(e=>{
+            console.error('No se pudo iniciar sesión:',e);
+            $('#conn').textContent='No se pudo conectar';
+          });
+        }else{
+          $('#conn').textContent='Sin internet · abre una vez con conexión';
+        }
+      });
+    }catch(e){$('#conn').textContent='Error: '+(e&&e.code?e.code:'conexión');console.error(e)}
   })();
 }
 </script>
