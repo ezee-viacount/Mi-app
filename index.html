@@ -81,6 +81,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{border:1px solid var(--bd);background:var(--in);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;transition:transform .14s ease,background .15s ease,border-color .15s ease}
 .chip:active{transform:scale(.96)}
+.chip.sel{border-color:var(--ro);background:color-mix(in srgb,var(--ro) 14%,var(--in));color:var(--ro);font-weight:700}
 .note{border-left:5px solid var(--c,#fb7185);background:var(--in);border-radius:14px;padding:11px 13px;margin-bottom:8px;overflow-wrap:anywhere}
 .note small{color:var(--mut);display:block;margin-top:4px}
 .x{float:right;border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
@@ -114,6 +115,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .daily-challenge{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid color-mix(in srgb,var(--ro) 30%,var(--bd));border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--ro) 10%,var(--in)),color-mix(in srgb,#a78bfa 10%,var(--in)))}
 .daily-challenge .daily-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:var(--glass);font-size:25px}
 .daily-challenge p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--mut)}
+
+/* === FRASCO DE RECUERDOS === */
+.jar-stage{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.jar-glass{position:relative;width:92px;height:112px;border:2.5px solid color-mix(in srgb,var(--ro) 55%,var(--bd));border-top:6px solid var(--ro);border-radius:14px 14px 24px 24px;background:linear-gradient(180deg,color-mix(in srgb,#fff 32%,transparent),color-mix(in srgb,var(--ro) 12%,var(--in)));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:8px;flex:0 0 auto;box-shadow:inset 0 0 18px color-mix(in srgb,var(--ro) 14%,transparent)}
+.jar-papers{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:76px;overflow:hidden}
+.jar-slip{width:18px;height:12px;border-radius:4px;background:var(--slip,#fb7185);border:1px solid rgba(0,0,0,.08)}
+.jar-meta{flex:1;min-width:190px}
+.jar-meta p{margin:4px 0 10px;color:var(--mut);font-size:13px;line-height:1.45}
+.jar-pulled{margin-top:12px;padding:13px 14px;border-radius:16px;border:1px dashed var(--ro);background:color-mix(in srgb,var(--ro) 7%,var(--in));overflow-wrap:anywhere}
+.jar-pulled small{display:block;color:var(--mut);margin-top:6px}
+
+/* === REGISTRO DE EMOCIONES === */
+.emo-scale{display:flex;gap:6px;align-items:center;margin:8px 0 10px;flex-wrap:wrap}
+.emo-scale span{font-size:12px;color:var(--mut);margin-right:2px}
+.emo-lvl{border:1px solid var(--bd);background:var(--in);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.emo-lvl.on{border-color:var(--ro);background:var(--ro);color:#fff}
+.emo-entry{display:flex;gap:10px;align-items:flex-start;background:var(--in);border:1px solid var(--bd);border-radius:15px;padding:10px 12px;margin-top:8px;overflow-wrap:anywhere}
+.emo-entry .em{font-size:24px;line-height:1.1}
+.emo-entry small{display:block;color:var(--mut);margin-top:3px}
 
 /* === SALA DE JUEGOS === */
 .game-intro{display:flex;align-items:center;gap:13px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 12%,var(--card)))}
@@ -250,8 +270,40 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <form id="f-q" class="row"><input id="in-q" maxlength="200" placeholder="Tu respuesta..."><button class="btn sm" id="q-btn" type="submit">Guardar</button></form>
         <div id="q-ans" style="margin-top:10px"></div>
       </div>
-      <div class="card"><h2>Cómo estamos ahora</h2><div id="moods"></div><div class="chips" id="chips"></div>
+
+      <div class="card" id="jar-card"><h2>🫙 Nuestro frasco</h2>
+        <div class="jar-stage">
+          <div class="jar-glass" aria-hidden="true">
+            <div class="jar-papers" id="jar-papers"></div>
+          </div>
+          <div class="jar-meta">
+            <b id="jar-count">0 papelitos en el frasco</b>
+            <p>Guarden recuerdos lindos, agradecimientos o deseos y saquen uno al azar cuando quieran.</p>
+            <button class="btn sm ghost" id="jar-draw" type="button">🎲 Sacar un papelito</button>
+          </div>
+        </div>
+        <form id="f-jar" class="row">
+          <input id="in-jar" maxlength="160" placeholder="Escribe un recuerdo o motivo...">
+          <button class="btn sm" type="submit">Meter</button>
+        </form>
+        <div id="jar-pulled" class="jar-pulled hide" aria-live="polite"></div>
+      </div>
+
+      <div class="card"><h2>Cómo estamos ahora · Emociones</h2><div id="moods"></div><div class="chips" id="chips"></div>
         <form id="f-mood" class="row"><input id="in-mood" maxlength="40" placeholder="O escribe cómo te sientes..."><button class="btn sm" type="submit">Ok</button></form>
+        <div class="emo-scale" id="emo-scale">
+          <span>Intensidad:</span>
+          <button type="button" class="emo-lvl" data-lvl="1">1</button>
+          <button type="button" class="emo-lvl" data-lvl="2">2</button>
+          <button type="button" class="emo-lvl on" data-lvl="3">3</button>
+          <button type="button" class="emo-lvl" data-lvl="4">4</button>
+          <button type="button" class="emo-lvl" data-lvl="5">5</button>
+        </div>
+        <form id="f-emo" class="row">
+          <input id="in-emo" maxlength="140" placeholder="Registrar emoción con un detalle...">
+          <button class="btn sm ghost" type="submit">Registrar</button>
+        </form>
+        <div id="emo-log"></div>
       </div>
     </section>
 
@@ -447,6 +499,7 @@ const firebaseConfig={
 
 const $=s=>document.querySelector(s);
 const MOODS=[['💭','Pensando en ti'],['🥰','Feliz y enamorad@'],['🥺','Con ganas de verte'],['📚','Ocupad@'],['😴','Con sueño'],['🎧','Escuchando música']];
+const EMOTIONS=[['💗','Ternura'],['😊','Alegre'],['😌','Tranquil@'],['🥰','Enamorad@'],['🥺','Sensible'],['😔','Bajón'],['😤','Estresad@'],['😴','Cansad@']];
 const COLORS={rosa:'#fb7185',durazno:'#fb923c',lila:'#a78bfa',menta:'#34d399'};
 const ACCENTS={
   rosa:{label:'Rosa',light:'#e11d48',dark:'#fb7185',borderLight:'#fecdd3',borderDark:'#5a2a37',second:'#fb923c'},
@@ -460,7 +513,8 @@ const ACCENTS={
   noche:{label:'Azul noche',light:'#1d4ed8',dark:'#93c5fd',borderLight:'#bfdbfe',borderDark:'#344e79',second:'#818cf8'}
 };
 
-let db,auth,me=null,room='',people={},meta={},notes=[],bucket=[],filter='all',color='#fb7185',first={},firstT={},events=[],capsules=[],savedLinks=[],answers={},ansKey='',ansUnsub=null,unsubs=[],peopleLoaded=false,started=false,noteFilter='',deferredPrompt=null,pacActive=false;
+let db,auth,me=null,room='',people={},meta={},notes=[],bucket=[],jarItems=[],emotionLogs=[],filter='all',color='#fb7185',first={},firstT={},events=[],capsules=[],savedLinks=[],answers={},ansKey='',ansUnsub=null,unsubs=[],peopleLoaded=false,started=false,noteFilter='',deferredPrompt=null,pacActive=false;
+let selectedEmotion=EMOTIONS[0],emotionIntensity=3;
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},remove(k){try{localStorage.removeItem(k)}catch(e){}}};
 const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<10;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -508,14 +562,45 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate([45,35,45])}catch(e){}}
 function icsDownload(i){
   try{
     const dt=ymd(i.date).replace(/-/g,''),end=ymd(new Date(i.date.getTime()+864e5)).replace(/-/g,'');
-    const esc=t=>String(t||'').replace(/[,;\n]/g,' ');
+    const esc=t=>String(t||'').replace(/[,;
+]/g,' ');
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Nuestro Rincon//ES','BEGIN:VEVENT','UID:'+i.id+'-'+dt+'@nuestrorincon','DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+esc(i.emoji+' '+i.title)];
     if(i.repeat)lines.push('RRULE:FREQ=YEARLY');
     lines.push('END:VEVENT','END:VCALENDAR');
-    const a=el('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}));
-    a.download=i.title.replace(/[^\w\u00e0-\u00ff ]+/g,'').trim().slice(0,40)+'.ics';
+    const a=el('a');a.href=URL.createObjectURL(new Blob([lines.join('
+')],{type:'text/calendar'}));
+    a.download=i.title.replace(/[^\wà-ÿ ]+/g,'').trim().slice(0,40)+'.ics';
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Descargado 📥');
   }catch(e){toast('No se pudo descargar')}
+}
+
+function renderJar(){
+  const papers=$('#jar-papers'),count=$('#jar-count');
+  if(!papers||!count)return;
+  papers.textContent='';
+  count.textContent=jarItems.length+(jarItems.length===1?' papelito en el frasco':' papelitos en el frasco');
+  const slipColors=['#fb7185','#fb923c','#a78bfa','#34d399','#fbbf24'];
+  jarItems.slice(0,18).forEach((item,idx)=>{
+    const s=el('span','jar-slip');
+    s.style.setProperty('--slip',slipColors[idx%slipColors.length]);
+    papers.appendChild(s);
+  });
+}
+
+function renderEmotions(){
+  const box=$('#emo-log');if(!box)return;
+  box.textContent='';
+  if(!emotionLogs.length){box.appendChild(el('p','empty','Aún no registraron emociones hoy.'));return}
+  emotionLogs.slice(0,6).forEach(entry=>{
+    const row=el('div','emo-entry');
+    row.appendChild(el('div','em',entry.emoji||'💗'));
+    const body=el('div');
+    body.appendChild(el('b','',(entry.label||'Emoción')+' · nivel '+(entry.level||3)+'/5'));
+    if(entry.note)body.appendChild(el('div','',entry.note));
+    body.appendChild(el('small','',(entry.by||'Alguien')+' · '+fmt(entry.at||Date.now())));
+    row.appendChild(body);
+    box.appendChild(row);
+  });
 }
 
 function renderMoods(){
@@ -648,7 +733,7 @@ function watchAnswer(){
 
 function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods()}
 function renderAll(){
-  renderMoods();renderNotes();renderBucket();renderDates();renderCapsules();renderLinks();renderQuestion();tick();
+  renderMoods();renderJar();renderEmotions();renderNotes();renderBucket();renderDates();renderCapsules();renderLinks();renderQuestion();tick();
   $('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Sala: '+(room||'—');
   if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10);
 }
@@ -664,7 +749,7 @@ function updateConnectionLabel(){
 function clearRoomListeners(){
   unsubs.forEach(fn=>{try{fn()}catch(e){}});unsubs=[];
   if(ansUnsub){try{ansUnsub()}catch(e){}ansUnsub=null;ansKey=''}
-  people={};meta={};notes=[];bucket=[];events=[];capsules=[];savedLinks=[];answers={};
+  people={};meta={};notes=[];bucket=[];jarItems=[];emotionLogs=[];events=[];capsules=[];savedLinks=[];answers={};
   first={};firstT={};peopleLoaded=false;started=false;
 }
 
@@ -686,6 +771,8 @@ function listenRoom(targetRoom){
     updateConnectionLabel();renderMoods();refreshSlots();
   },bad));
   unsubs.push(onSnapshot(doc(db,'rooms',targetRoom,'meta','main'),s=>{meta=s.exists()?s.data():{};renderAll()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'jar'),orderBy('at','desc')),s=>{jarItems=s.docs.map(x=>({...x.data(),id:x.id}));renderJar()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'emotions'),orderBy('at','desc')),s=>{emotionLogs=s.docs.map(x=>({...x.data(),id:x.id}));renderEmotions()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'events'),s=>{events=s.docs.map(x=>({...x.data(),id:x.id}));renderDates()},()=>{}));
@@ -738,7 +825,6 @@ function goTab(t){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
 $('#nx').onclick=()=>goTab('dates');$('#nx').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTab('dates')}};
 
-// Selector de sub-juegos
 document.querySelectorAll('.game-tab').forEach(btn=>{
   btn.onclick=()=>{
     const g=btn.dataset.g;
@@ -749,8 +835,58 @@ document.querySelectorAll('.game-tab').forEach(btn=>{
   };
 });
 
+// Frasco de recuerdos
+$('#f-jar').onsubmit=async e=>{
+  e.preventDefault();
+  if(!requireReady())return;
+  const text=$('#in-jar').value.trim();
+  if(!text)return toast('Escribe algo para meter al frasco');
+  try{
+    await addDoc(collection(db,'rooms',room,'jar'),{text,by:me.name,slot:me.slot,at:Date.now()});
+    $('#in-jar').value='';toast('Papelito guardado en el frasco 🫙');
+  }catch(err){toast('No se pudo guardar en el frasco')}
+};
+$('#jar-draw').onclick=()=>{
+  const box=$('#jar-pulled');box.classList.remove('hide');box.textContent='';
+  if(!jarItems.length){box.appendChild(el('div','','El frasco está vacío por ahora. ¡Mete el primer papelito!'));return}
+  const pick=jarItems[Math.floor(Math.random()*jarItems.length)];
+  box.appendChild(el('div','','“'+(pick.text||'')+'”'));
+  box.appendChild(el('small','','De '+(pick.by||'Alguien')+(pick.at?' · '+fmt(pick.at):'')));
+};
+
+// Estados y registro de emociones
 MOODS.forEach(([e,t])=>{const c=el('span','chip',e+' '+t);c.onclick=()=>patchMe({emoji:e,mood:t,moodAt:Date.now()}).then(ok=>ok&&toast('Estado actualizado ✓'));$('#chips').appendChild(c)});
 $('#f-mood').onsubmit=e=>{e.preventDefault();const v=$('#in-mood').value.trim();if(!v)return;$('#in-mood').value='';patchMe({emoji:'💬',mood:v,moodAt:Date.now()})};
+
+const emoChipsBox=el('div','chips');
+EMOTIONS.forEach((em,idx)=>{
+  const c=el('button','chip'+(idx===0?' sel':''),em[0]+' '+em[1]);
+  c.type='button';
+  c.onclick=()=>{
+    selectedEmotion=em;
+    emoChipsBox.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));
+  };
+  emoChipsBox.appendChild(c);
+});
+$('#emo-scale').insertAdjacentElement('beforebegin',emoChipsBox);
+document.querySelectorAll('.emo-lvl').forEach(btn=>{
+  btn.onclick=()=>{
+    emotionIntensity=Number(btn.dataset.lvl)||3;
+    document.querySelectorAll('.emo-lvl').forEach(x=>x.classList.toggle('on',x===btn));
+  };
+});
+$('#f-emo').onsubmit=async e=>{
+  e.preventDefault();
+  if(!requireReady())return;
+  const note=$('#in-emo').value.trim();
+  try{
+    await addDoc(collection(db,'rooms',room,'emotions'),{
+      emoji:selectedEmotion[0],label:selectedEmotion[1],level:emotionIntensity,note,by:me.name,slot:me.slot,at:Date.now()
+    });
+    $('#in-emo').value='';toast('Emoción registrada '+selectedEmotion[0]);
+  }catch(err){toast('No se pudo registrar la emoción')}
+};
+
 $('#hug').onclick=()=>{if(!requireReady())return;hearts();patchMe({hugs:increment(1),lastHugAt:Date.now(),name:me.name}).then(ok=>ok&&toast('Abrazo enviado 🤗'))};
 $('#think').onclick=()=>{if(!requireReady())return;patchMe({thinks:increment(1),lastThinkAt:Date.now(),name:me.name}).then(ok=>ok&&toast('💭 Aviso enviado'))};
 $('#f-q').onsubmit=async e=>{e.preventDefault();if(!requireReady())return;const t=$('#in-q').value.trim();if(!t)return toast('Escribe una respuesta');try{await setDoc(doc(db,'rooms',room,'answers',ansKey||todayKey()),{[me.slot]:{text:t,name:me.name,at:Date.now()}},{merge:true});toast('Respuesta guardada ♥')}catch(err){toast('No se pudo guardar')}};
@@ -945,7 +1081,7 @@ document.querySelectorAll('.seq-btn').forEach(b=>{
   };
 });
 
-/* === 5. COMECORAZONES HD (HiDPI + movimiento suavizado por interpolación) === */
+/* === 5. COMECORAZONES HD === */
 (()=>{
   const canvas=$('#pac-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');
   const cols=14,rows=10;let tile=30,dpr=1;
@@ -1100,7 +1236,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e})
 $('#install').onclick=async()=>{if(!deferredPrompt)return toast('Usa el menú del navegador → "Añadir a pantalla de inicio"');deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null};
 
 $('#leave').onclick=async()=>{
-  if(!confirm('¿Salir de esta sala?\nSe liberará tu lugar en la sala y se borrarán tus datos locales de esta sala.'))return;
+  if(!confirm('¿Salir de esta sala?
+Se liberará tu lugar en la sala y se borrarán tus datos locales de esta sala.'))return;
   if(db&&room&&me&&me.slot){try{await deleteDoc(doc(db,'rooms',room,'people',me.slot))}catch(e){}}
   clearRoomListeners();me=null;ls.remove('nr_me');ls.remove('nr_room');
   const freshCode=newCode();room=freshCode;ls.set('nr_room',room);
