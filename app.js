@@ -38,7 +38,8 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 const fmt=ms=>new Date(ms).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function hearts(){for(let i=0;i<14;i++){const h=el('div','fh',['💖','❤️','🧡','💕'][i%4]);h.style.left=Math.random()*92+'vw';h.style.fontSize=(18+Math.random()*22)+'px';h.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),3600)}}
 let typRender=null;
-const slotName=s=>(people[s]&&people[s].name)||(s==='p1'?'Pareja 1':'Pareja 2');
+// El nombre local del perfil activo tiene prioridad para que la interfaz cambie al instante.
+const slotName=s=>(me&&me.slot===s&&me.name)||((people[s]&&people[s].name))||(s==='p1'?'Pareja 1':'Pareja 2');
 const inviteUrl=()=>((location.origin&&location.origin!=='null')?location.origin+location.pathname:location.href.split('#')[0])+'#'+room;
 
 function requireReady(){
@@ -346,9 +347,11 @@ $('#go').onclick=async()=>{
   const radio=document.querySelector('input[name=slot]:checked:not(:disabled)')||document.querySelector('input[name=slot]:not(:disabled)');
   if(!radio)return toast('No hay lugares libres en esta sala');
   const prevSlot=me&&me.slot;me={name:n,slot:radio.value};ls.set('nr_me',me);
+  // Actualización optimista: evita que el render use el nombre anterior mientras Firebase confirma el cambio.
+  people[me.slot]={...(people[me.slot]||{}),name:n,slot:me.slot};
   $('#modal').classList.add('hide');document.body.classList.remove('lock');renderAll();
-  if(prevSlot&&prevSlot!==me.slot){try{await deleteDoc(doc(db,'rooms',room,'people',prevSlot))}catch(e){}}
-  await patchMe({name:n,slot:me.slot,joinedAt:Date.now()});
+  const saved=await patchMe({name:n,slot:me.slot,joinedAt:Date.now()});
+  if(saved&&prevSlot&&prevSlot!==me.slot){try{await deleteDoc(doc(db,'rooms',room,'people',prevSlot))}catch(e){console.error(e);toast('El perfil se actualizó, pero no se pudo liberar el lugar anterior')}}
 };
 $('#edit-me').onclick=()=>openModal(room);
 
