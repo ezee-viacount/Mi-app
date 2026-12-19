@@ -258,7 +258,11 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 input,textarea,select{font-size:16px!important;user-select:text;-webkit-user-select:text}
 #app{position:relative;z-index:1}
 .bg-hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.bg-hearts span{position:absolute;bottom:-50px;opacity:.28;animation-name:bgfloat;animation-timing-function:linear;animation-iteration-count:infinite;filter:drop-shadow(0 0 6px rgba(255,255,255,.4))}
+.bg-hearts span{position:absolute;bottom:-50px;opacity:.28;animation-name:bgfloat;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
+.nbadge{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--ro);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card);animation:pop .25s ease}
+.song{display:flex;gap:10px;align-items:center;background:var(--in);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.song .si{font-size:24px}.song .sm{flex:1;min-width:0;overflow-wrap:anywhere}.song .sm a{color:var(--ro);font-weight:750;text-decoration:none}.song .sm small{display:block;color:var(--mut)}
+.song .x{float:none}
 @keyframes bgfloat{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-115vh) rotate(30deg)}}
 header{padding:16px 18px 12px}
 header h1{font-size:28px}
@@ -491,6 +495,16 @@ input,textarea{min-height:48px;border-radius:16px}
       <div class="card" style="text-align:center"><h2>¿Qué hacemos hoy? 🎲</h2><button class="btn" id="random-plan" type="button">🎲 Elegir un plan al azar</button><div id="random-result" class="random-result hide" aria-live="polite"></div></div>
       <div class="chips" id="flt"><button class="chip" type="button" data-f="all">Todos</button><button class="chip" type="button" data-f="open">Pendientes</button><button class="chip" type="button" data-f="done">Cumplidos</button></div>
       <div id="bucket"></div>
+      <div class="card"><h2>🎵 Nuestra playlist</h2>
+        <p style="margin:0 0 10px;color:var(--mut);font-size:13px">Canciones que les recuerdan al otro. Se abren en YouTube.</p>
+        <form id="f-song">
+          <input id="song-title" maxlength="80" placeholder="Canción" required>
+          <input id="song-artist" maxlength="60" placeholder="Artista (opcional)" style="margin-top:8px">
+          <input id="song-url" type="url" maxlength="500" placeholder="Enlace (opcional)" style="margin-top:8px">
+          <div class="row" style="margin-top:8px"><button class="btn" type="submit" style="flex:1">Agregar 🎶</button><button class="btn ghost" id="song-rand" type="button">🎲</button></div>
+        </form>
+        <div id="songs" style="margin-top:12px"></div>
+      </div>
     </section>
 
     <section id="s-games" class="sc">
@@ -825,7 +839,7 @@ const firebaseConfig={
 const $=s=>document.querySelector(s);
 const MOODS=[['💭','Pensando en ti'],['🥰','Feliz y enamorad@'],['🥺','Con ganas de verte'],['📚','Ocupad@'],['😴','Con sueño'],['🎧','Escuchando música']];
 const EMOTIONS=[['😊','Feliz'],['🥰','Enamorad@'],['🥺','Te extraño'],['😌','Tranquil@'],['😴','Cansad@'],['😰','Ansios@'],['😢','Triste'],['😤','Frustrad@'],['🤒','Malit@'],['😡','Enojad@']];
-let emotions=[],jarItems=[];
+let emotions=[],jarItems=[],songs=[],curTab='home';
 const COLORS={rosa:'#fb7185',durazno:'#fb923c',lila:'#a78bfa',menta:'#34d399'};
 const ACCENTS={
   rosa:{label:'Cereza',light:'#be123c',dark:'#fb7185',borderLight:'#fecdd3',borderDark:'#5a2a37',second:'#f472b6'},
@@ -1033,7 +1047,7 @@ function watchAnswer(){
 
 function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods()}
 function renderAll(){
-  renderMoods();renderNotes();renderBucket();renderDates();renderCapsules();renderLinks();renderQuestion();renderJar();renderEmotions();tick();
+  renderMoods();renderNotes();renderBucket();renderSongs();renderDates();renderCapsules();renderLinks();renderQuestion();renderJar();renderEmotions();tick();
   $('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Sala: '+(room||'—');
   if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10);
 }
@@ -1049,7 +1063,7 @@ function updateConnectionLabel(){
 function clearRoomListeners(){
   unsubs.forEach(fn=>{try{fn()}catch(e){}});unsubs=[];
   if(ansUnsub){try{ansUnsub()}catch(e){}ansUnsub=null;ansKey=''}
-  people={};meta={};notes=[];bucket=[];events=[];capsules=[];savedLinks=[];answers={};emotions=[];jarItems=[];
+  people={};meta={};notes=[];bucket=[];events=[];capsules=[];savedLinks=[];answers={};emotions=[];jarItems=[];songs=[];
   first={};firstT={};peopleLoaded=false;started=false;
 }
 
@@ -1071,12 +1085,15 @@ function listenRoom(targetRoom){
     updateConnectionLabel();renderMoods();refreshSlots();
   },bad));
   unsubs.push(onSnapshot(doc(db,'rooms',targetRoom,'meta','main'),s=>{meta=s.exists()?s.data():{};renderAll()},()=>{}));
-  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes()},()=>{}));
-  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket()},()=>{}));
-  unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'events'),s=>{events=s.docs.map(x=>({...x.data(),id:x.id}));renderDates()},()=>{}));
+  const bySlot=d=>me&&d.slot===me.slot,byName=d=>me&&d.by===me.name;
+  const sN={},sB={},sE={},sL={},sJ={},sS={};
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes();notifyNew(s,sN,'notes',d=>'💌 Nueva nota de '+(d.author||'tu pareja'),bySlot)},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket();notifyNew(s,sB,'bucket',d=>'✨ Nuevo plan: '+d.text,byName)},()=>{}));
+  unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'events'),s=>{events=s.docs.map(x=>({...x.data(),id:x.id}));renderDates();notifyNew(s,sE,'dates',d=>'📅 Nueva fecha: '+d.title,byName)},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'songs'),orderBy('at','desc')),s=>{songs=s.docs.map(x=>({...x.data(),id:x.id}));renderSongs();notifyNew(s,sS,'bucket',d=>'🎵 Nueva canción: '+d.title,bySlot)},()=>{}));
   unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'capsules'),s=>{capsules=s.docs.map(x=>({...x.data(),id:x.id}));renderCapsules()},()=>{}));
-  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'links'),orderBy('at','desc')),s=>{savedLinks=s.docs.map(x=>({...x.data(),id:x.id}));renderLinks()},()=>{}));
-  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'jar'),orderBy('at','asc')),s=>{jarItems=s.docs.map(x=>({...x.data(),id:x.id}));renderJar()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'links'),orderBy('at','desc')),s=>{savedLinks=s.docs.map(x=>({...x.data(),id:x.id}));renderLinks();notifyNew(s,sL,'notes',d=>'🔗 Nuevo enlace: '+(d.title||''),bySlot)},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'jar'),orderBy('at','asc')),s=>{jarItems=s.docs.map(x=>({...x.data(),id:x.id}));renderJar();notifyNew(s,sJ,'notes',d=>'🫙 Nueva razón en el frasco',bySlot)},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'emotions'),orderBy('at','asc')),s=>{emotions=s.docs.map(x=>({...x.data(),id:x.id}));renderEmotions()},()=>{}));
   watchAnswer();
 }
@@ -1115,7 +1132,25 @@ $('#go').onclick=async()=>{
 };
 $('#edit-me').onclick=()=>openModal(room);
 
+function setBadge(t,n){
+  const b=document.querySelector('nav button[data-t="'+t+'"]');if(!b)return;
+  let bd=b.querySelector('.nbadge');
+  if(!n){if(bd)bd.remove();return}
+  if(!bd){bd=el('span','nbadge');b.appendChild(bd)}
+  bd.textContent=n>9?'9+':String(n);
+}
+const badgeN={};
+function notifyNew(s,st,tab,msg,mine){
+  if(!st.ready){if(!s.metadata.fromCache)st.ready=true;return}
+  s.docChanges().forEach(ch=>{
+    if(ch.type!=='added'||ch.doc.metadata.hasPendingWrites)return;
+    const d=ch.doc.data();if(!me||mine(d))return;
+    if(curTab===tab&&document.visibilityState==='visible')return;
+    toast(msg(d));buzz();badgeN[tab]=(badgeN[tab]||0)+1;setBadge(tab,badgeN[tab]);
+  });
+}
 function goTab(t){
+  curTab=t;badgeN[t]=0;setBadge(t,0);
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',x.id==='s-'+t));
   $('main').scrollTop=0;
@@ -1345,6 +1380,7 @@ function buildWS(){
       res=placeWS(words);
     }
   }
+  if(!res){words=['AMOR','LUNA','BESOS','CALMA'].map(wsNorm);res=placeWS(words)}
   wsStopTimer();wsT0=0;wsHints=0;
   wsWords=words;wsGrid=res.grid;wsWordCells=res.cellsByWord;wsFound=new Set();wsStart=null;
   $('#ws-time').textContent='0 s';$('#ws-level').textContent=String(wsLevel);$('#ws-status').textContent='Toca la primera y la última letra de una palabra.';
@@ -2618,6 +2654,7 @@ g2Reset();
     bg.appendChild(s);
   }
   document.body.prepend(bg);
+  try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
   ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
   document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 })();
@@ -2965,6 +3002,39 @@ ttMarkDiff();
 function g2MarkT(){document.querySelectorAll('.g2-t').forEach(b=>b.classList.toggle('on',+b.dataset.t===g2Target))}
 document.querySelectorAll('.g2-t').forEach(b=>b.onclick=()=>{g2Target=+b.dataset.t;ls.set('nr_2048_target',g2Target);g2MarkT();g2Reset()});
 g2MarkT();
+
+/* === PLAYLIST COMPARTIDA === */
+function renderSongs(){
+  const box=$('#songs');if(!box)return;box.textContent='';
+  if(!songs.length){box.appendChild(el('p','empty','Todavía no hay canciones. 🎶'));return}
+  songs.forEach(sg=>{
+    const r=el('div','song');r.appendChild(el('div','si','🎵'));
+    const m=el('div','sm');let href='';
+    try{const p=new URL(String(sg.url||''));if(['http:','https:'].includes(p.protocol))href=p.href}catch(e){}
+    if(!href)href='https://www.youtube.com/results?search_query='+encodeURIComponent((sg.title||'')+' '+(sg.artist||''));
+    const a=el('a','',sg.title||'Canción');a.href=href;a.target='_blank';a.rel='noopener noreferrer';m.appendChild(a);
+    m.appendChild(el('small','',(sg.artist?sg.artist+' · ':'')+'de '+(sg.by||'alguien')));
+    r.appendChild(m);
+    if(me&&sg.slot===me.slot){const x=el('button','x','✕');x.type='button';x.onclick=()=>{if(confirm('¿Quitar esta canción?'))deleteDoc(doc(db,'rooms',room,'songs',sg.id)).catch(()=>toast('No se pudo borrar'))};r.appendChild(x)}
+    box.appendChild(r);
+  });
+}
+$('#f-song').onsubmit=async e=>{
+  e.preventDefault();if(!requireReady())return;
+  const title=$('#song-title').value.trim(),artist=$('#song-artist').value.trim(),raw=$('#song-url').value.trim();
+  if(!title)return toast('Escribe el nombre de la canción');
+  let url='';
+  if(raw){try{const p=new URL(raw);if(!['http:','https:'].includes(p.protocol))return toast('Solo enlaces http o https');url=p.href}catch(err){return toast('Enlace no válido')}}
+  try{
+    await addDoc(collection(db,'rooms',room,'songs'),{title,artist,url,by:me.name,slot:me.slot,at:Date.now()});
+    $('#song-title').value='';$('#song-artist').value='';$('#song-url').value='';toast('Canción agregada 🎶');
+  }catch(err){toast('No se pudo guardar')}
+};
+$('#song-rand').onclick=()=>{
+  if(!songs.length)return toast('Agreguen una canción primero');
+  const sg=songs[Math.floor(Math.random()*songs.length)];
+  toast('🎲 '+sg.title+(sg.artist?' · '+sg.artist:''));hearts();
+};
 
 /* === FRASCO DE RAZONES === */
 function renderJar(){

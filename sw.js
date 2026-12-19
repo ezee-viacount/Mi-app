@@ -1,80 +1,59 @@
-const CACHE_NAME = 'nuestro-rincon-shell-v1';
-const APP_FILES = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+/* Nuestro Rincón · service worker (offline básico, sin costo) */
+const V = 'nr-v1';
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png'];
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_FILES);
-    await self.skipWaiting();
-  })());
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(V)
+      .then(c => Promise.allSettled(SHELL.map(u => c.add(u))))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('nuestro-rincon-') && key !== CACHE_NAME).map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
 
-  // Firebase's modular SDK is cached after the first successful online load.
-  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) await cache.put(request, response.clone());
-        return response;
-      } catch (error) {
-        return new Response('Firebase SDK no disponible sin conexión. Abre la app una vez con internet.', {status: 503, statusText: 'Offline'});
-      }
-    })());
+  // Librerías de Firebase (versión fija): primero caché
+  if (u.hostname === 'www.gstatic.com') {
+    e.respondWith(
+      caches.open(V).then(async c => {
+        const hit = await c.match(r);
+        if (hit) return hit;
+        const res = await fetch(r);
+        if (res && res.ok) c.put(r, res.clone());
+        return res;
+      })
+    );
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
-
-  // App navigation: try network first so deployments update, then use cached app.
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put('./index.html', response.clone());
+  // Archivos de la app: primero red (para ver las actualizaciones), caché si no hay internet
+  if (u.origin === location.origin) {
+    e.respondWith(
+      caches.open(V).then(async c => {
+        try {
+          const res = await Promise.race([
+            fetch(r),
+            new Promise((_, rej) => setTimeout(rej, 4000))
+          ]);
+          if (res && res.ok) c.put(r, res.clone());
+          return res;
+        } catch (err) {
+          return (await c.match(r, { ignoreSearch: true })) ||
+                 (await c.match('./index.html')) ||
+                 Response.error();
         }
-        return response;
-      } catch (error) {
-        return (await caches.match('./index.html')) || (await caches.match('./'));
-      }
-    })());
-    return;
+      })
+    );
   }
-
-  // Same-origin assets: cache first, then store successful network responses.
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) await cache.put(request, response.clone());
-      return response;
-    } catch (error) {
-      return new Response('', {status: 504, statusText: 'Offline'});
-    }
-  })());
 });
