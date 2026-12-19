@@ -152,6 +152,17 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
 @media(max-width:380px){.daily-challenge{gap:9px;padding:11px}.daily-challenge .daily-icon{flex-basis:40px;width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.sc.on,.memory-card.matched,#toast.on,#modal .card{animation:none!important}}
 
+
+/* Sala de juegos: controles táctiles y animaciones locales */
+.game-intro{display:flex;align-items:center;gap:13px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 13%,var(--card)))}
+.game-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.game-title p,.game-desc{margin:0 0 10px;color:var(--mut);font-size:13px}.game-pill{font-size:10px;letter-spacing:.12em;font-weight:900;color:var(--ro);border:1px solid var(--bd);border-radius:99px;padding:5px 9px}
+.pac-stats{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:12px;color:var(--mut)}.pac-stats b{color:var(--ro);font-size:14px}
+.pac-wrap{background:#17152e;border:3px solid #6d5bd0;border-radius:17px;padding:5px;overflow:hidden;box-shadow:inset 0 0 25px #09091b,0 8px 22px rgba(55,40,130,.2)}#pac-canvas{display:block;width:100%;height:auto;max-height:390px;touch-action:none}
+.pac-controls{display:flex;flex-direction:column;align-items:center;gap:5px;margin:12px auto 0}.pac-controls>div{display:flex;gap:9px}.pac-controls button{width:48px;height:42px;border:1px solid var(--bd);border-radius:13px;background:var(--in);color:var(--ro);font-size:18px;font-weight:900;box-shadow:0 3px 9px rgba(100,30,60,.08);touch-action:manipulation}.pac-controls button:active{transform:scale(.92);background:var(--bd)}.game-hint{font-size:11px;color:var(--mut);text-align:center;margin:10px 0 0}
+.memory-grid{max-width:390px}.ttt-status{text-align:center;font-weight:800;color:var(--ro);margin:12px}.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto 14px}.ttt-cell{aspect-ratio:1;border:1px solid var(--bd);border-radius:17px;background:var(--in);color:var(--ro);font-size:clamp(32px,10vw,48px);font-weight:900;box-shadow:0 4px 12px rgba(100,30,60,.07);cursor:pointer}.ttt-cell:disabled{opacity:1}.ttt-cell.win{background:color-mix(in srgb,#34d399 15%,var(--in));border-color:#34d399;animation:match-pop .3s ease}
+.reaction-zone{height:116px;border:1px dashed var(--bd);border-radius:18px;background:var(--in);display:grid;place-items:center;font-size:48px;margin:12px 0;user-select:none}.reaction-zone.ready{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-color:#22c55e;cursor:pointer}.reaction-zone.early{background:color-mix(in srgb,#f97316 12%,var(--in))}
+@media(max-width:430px){nav button{font-size:9px}nav button b{font-size:18px}.pac-controls button{width:52px;height:44px}}
+
 </style>
 </head>
 <body>
@@ -195,11 +206,21 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
 <section id="s-bucket" class="sc"><h3>✨ Nuestros planes</h3><div class="card">
 <form id="f-b"><input id="in-b" maxlength="120" placeholder="Ej: Ver el atardecer en la playa"><div class="row" style="margin-top:8px"><select id="cat"><option>✈️ Viajes</option><option>🍝 Comida</option><option>🎬 Citas</option><option>⭐ Sueños</option></select><button class="btn">Añadir</button></div></form></div>
 <div class="card" style="text-align:center"><h2>¿Qué hacemos hoy? 🎲</h2><p style="margin:0 0 10px;color:var(--mut);font-size:13px">Deja que la suerte elija uno de sus planes pendientes.</p><button class="btn" id="random-plan" type="button">🎲 Elegir un plan al azar</button><div id="random-result" class="random-result hide" aria-live="polite"></div></div>
+<div class="chips" id="flt"><span class="chip" data-f="all">Todos</span><span class="chip" data-f="open">Pendientes</span><span class="chip" data-f="done">Cumplidos</span></div><div id="bucket"></div></section>
+<section id="s-games" class="sc"><h3>🎮 Nuestra sala de juegos</h3>
+<div class="card game-intro"><div style="font-size:36px">🕹️💗</div><div><b>Un ratito para divertirnos</b><p style="margin:4px 0 0;color:var(--mut);font-size:13px">Todos estos juegos funcionan sin internet y se pueden jugar en el mismo dispositivo.</p></div></div>
+<div class="card" id="pacman-game"><div class="game-title"><div><h2>💗 Comecorazones</h2><p>¡Come corazones y esquiva a los fantasmitas!</p></div><span class="game-pill">ARCADE</span></div>
+<div class="pac-stats"><span>Puntos <b id="pac-score">0</b></span><span>Vidas <b id="pac-lives">💗💗💗</b></span><span id="pac-state">Listo para jugar</span></div>
+<div class="pac-wrap"><canvas id="pac-canvas" width="420" height="300" aria-label="Juego Comecorazones. Usa las flechas o los controles para moverte."></canvas></div>
+<div class="pac-controls"><button type="button" data-dir="up" aria-label="Arriba">▲</button><div><button type="button" data-dir="left" aria-label="Izquierda">◀</button><button type="button" data-dir="down" aria-label="Abajo">▼</button><button type="button" data-dir="right" aria-label="Derecha">▶</button></div></div>
+<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="pac-start" type="button">▶ Jugar / reiniciar</button><button class="btn ghost" id="pac-pause" type="button">Ⅱ Pausar</button></div><p class="game-hint">En computadora: flechas del teclado. En celular: usa los botones. Los fantasmas se mueven y te persiguen. 👻</p></div>
 <div class="card" id="memory-game"><h2>🧠 Mini juego: memoria de pareja</h2>
 <p style="margin:0 0 10px;color:var(--mut);font-size:13px">Encuentren las 8 parejas de emojis. Pueden turnarse en el mismo celular y ver quién tiene mejor memoria. No se guarda ningún dato.</p>
 <div class="memory-head"><div class="memory-stats"><span class="memory-stat">Movimientos: <b id="memory-moves">0</b></span><span class="memory-stat">Parejas: <b id="memory-pairs">0/8</b></span></div><button class="btn sm ghost" id="memory-reset" type="button">🔀 Mezclar</button></div>
 <div id="memory-board" class="memory-grid" aria-label="Tablero del juego de memoria"></div><p id="memory-status" class="memory-status" aria-live="polite">Toca dos cartas para encontrar una pareja.</p></div>
-<div class="chips" id="flt"><span class="chip" data-f="all">Todos</span><span class="chip" data-f="open">Pendientes</span><span class="chip" data-f="done">Cumplidos</span></div><div id="bucket"></div></section>
+<div class="card" id="ttt-game"><h2>⭕ Tres en raya</h2><p class="game-desc">Turnense para conseguir tres símbolos en línea.</p><div id="ttt-status" class="ttt-status">Turno de 💗</div><div id="ttt-board" class="ttt-board" role="group" aria-label="Tablero de tres en raya"></div><button class="btn sm ghost" id="ttt-reset" type="button">Volver a jugar</button></div>
+<div class="card" id="quick-game"><h2>⚡ ¿Quién reacciona más rápido?</h2><p class="game-desc">Toca empezar y espera a que aparezca el corazón. No te adelantes.</p><div id="reaction-zone" class="reaction-zone">💗</div><div id="reaction-status" class="game-desc" aria-live="polite">¿Listos?</div><button class="btn" id="reaction-start" type="button">Empezar desafío</button></div>
+</section>
 <section id="s-set" class="sc"><h3>⚙️ Ajustes</h3>
 <div class="card"><h2>Invitar a mi pareja 💕</h2>
 <p style="margin:0;font-size:14px;color:var(--mut)">Mándale este enlace. Al abrirlo entra directo a su sala y solo elige el otro lugar.</p>
@@ -212,7 +233,7 @@ nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3
 <div class="card"><h2>Sala</h2><p id="roominfo" style="margin:0 0 10px;font-size:13px;color:var(--mut)"></p><button class="btn sm ghost" id="leave">Salir de esta sala</button></div>
 </section>
 </main>
-<nav><button data-t="home" class="on"><b>🏠</b>Inicio</button><button data-t="notes"><b>💌</b>Notas</button><button data-t="dates"><b>📅</b>Fechas</button><button data-t="bucket"><b>✨</b>Planes</button><button data-t="set"><b>⚙️</b>Ajustes</button></nav>
+<nav><button data-t="home" class="on"><b>🏠</b>Inicio</button><button data-t="notes"><b>💌</b>Notas</button><button data-t="dates"><b>📅</b>Fechas</button><button data-t="bucket"><b>✨</b>Planes</button><button data-t="games"><b>🎮</b>Juegos</button><button data-t="set"><b>⚙️</b>Ajustes</button></nav>
 </div>
 
 <script type="module">
@@ -537,6 +558,62 @@ function flipMemoryCard(index){
 }
 $('#memory-reset').addEventListener('click',startMemoryGame);
 startMemoryGame();
+
+// Sala de juegos local. No depende de Firebase ni de internet.
+// Comecorazones: tablero, corazones coleccionables y fantasmas animados.
+(()=>{
+ const canvas=$('#pac-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');
+ const tile=30,cols=14,rows=10;
+ const maze=[
+ '##############',
+ '#............#',
+ '#.##..##..##.#',
+ '#............#',
+ '#..##....##..#',
+ '#............#',
+ '#.##..##..##.#',
+ '#............#',
+ '#............#',
+ '##############'
+ ];
+ const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+ let player,ghosts,dots,score,lives,running=false,paused=false,over=false,last=0,acc=0,mouth=0,raf=0;
+ const walk=(x,y)=>maze[y]&&maze[y][x]!==undefined&&maze[y][x]!== '#';
+ function reset(){player={x:1,y:1,dir:'right',want:'right',step:0};ghosts=[{x:12,y:1,dir:'left',color:'#fb7185',step:0},{x:12,y:8,dir:'up',color:'#60a5fa',step:2},{x:1,y:8,dir:'right',color:'#c084fc',step:4}];dots=[];for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++)if(walk(x,y)&&!(x===1&&y===1))dots.push({x,y});score=0;lives=3;running=false;paused=false;over=false;$('#pac-score').textContent='0';$('#pac-lives').textContent='💗💗💗';$('#pac-state').textContent='Listo para jugar';draw()}
+ function move(ent,dir){const [dx,dy]=dirs[dir],nx=ent.x+dx,ny=ent.y+dy;if(walk(nx,ny)){ent.x=nx;ent.y=ny;ent.dir=dir;return true}return false}
+ function chooseGhost(g){const opts=Object.keys(dirs).filter(d=>{const [dx,dy]=dirs[d];return walk(g.x+dx,g.y+dy)&&!(d==='left'&&g.dir==='right')&&!(d==='right'&&g.dir==='left')&&!(d==='up'&&g.dir==='down')&&!(d==='down'&&g.dir==='up')});if(!opts.length)return;let chosen=opts[Math.floor(Math.random()*opts.length)];if(Math.random()<.65){chosen=opts.sort((a,b)=>{const [ax,ay]=dirs[a],[bx,by]=dirs[b];return Math.hypot(g.x+ax-player.x,g.y+ay-player.y)-Math.hypot(g.x+bx-player.x,g.y+by-player.y)})[0]}move(g,chosen)}
+ function loseLife(){lives--;$('#pac-lives').textContent='💗'.repeat(Math.max(0,lives));if(lives<=0){running=false;over=true;$('#pac-state').textContent='¡Fin del juego! Puntos: '+score;toast('¡Buen intento! 💗')}else{player.x=1;player.y=1;ghosts[0].x=12;ghosts[0].y=1;ghosts[1].x=12;ghosts[1].y=8;ghosts[2].x=1;ghosts[2].y=8}}
+ function update(){if(!running||paused)return;player.step++;if(player.step%5===0){if(!move(player,player.want))move(player,player.dir);const idx=dots.findIndex(d=>d.x===player.x&&d.y===player.y);if(idx>=0){dots.splice(idx,1);score+=10;$('#pac-score').textContent=String(score);if(!dots.length){running=false;over=true;$('#pac-state').textContent='¡Ganaron! 🏆';toast('¡Limpiaron el laberinto! 🏆')}}}
+  ghosts.forEach((g,i)=>{g.step++;if(g.step%(i===0?7:8)===0)chooseGhost(g);if(g.x===player.x&&g.y===player.y)loseLife()});
+ }
+ function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#17152e';ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){if(!walk(x,y)){ctx.fillStyle='#27245a';ctx.fillRect(x*tile+1,y*tile+1,tile-2,tile-2);ctx.strokeStyle='#8174ed';ctx.lineWidth=1.5;ctx.strokeRect(x*tile+3,y*tile+3,tile-6,tile-6)}}
+  dots.forEach(d=>{ctx.font='15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💗',d.x*tile+tile/2,d.y*tile+tile/2)});
+  ghosts.forEach(g=>{const x=g.x*tile+tile/2,y=g.y*tile+tile/2;ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(x,y-2,10,Math.PI,0);ctx.lineTo(x+10,y+10);ctx.lineTo(x+5,y+6);ctx.lineTo(x,y+10);ctx.lineTo(x-5,y+6);ctx.lineTo(x-10,y+10);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-4,y-3,3,0,Math.PI*2);ctx.arc(x+4,y-3,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#29234a';ctx.beginPath();ctx.arc(x-4,y-3,1.5,0,Math.PI*2);ctx.arc(x+4,y-3,1.5,0,Math.PI*2);ctx.fill()});
+  const px=player.x*tile+tile/2,py=player.y*tile+tile/2,angle={right:0,left:Math.PI,up:-Math.PI/2,down:Math.PI/2}[player.dir]||0,open=.18+Math.abs(Math.sin(mouth))*.34;ctx.fillStyle='#ffd84d';ctx.beginPath();ctx.moveTo(px,py);ctx.arc(px,py,12,angle+open,angle+Math.PI*2-open);ctx.closePath();ctx.fill();ctx.fillStyle='#38234b';ctx.beginPath();ctx.arc(px+Math.cos(angle-.65)*6,py+Math.sin(angle-.65)*6,1.5,0,Math.PI*2);ctx.fill();
+  if(!running){ctx.fillStyle='rgba(10,8,30,.55)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 18px system-ui';ctx.fillText(over?'¡Otra partida!':paused?'Pausado':'¡Come corazones!',canvas.width/2,canvas.height/2)}
+ }
+ function loop(t){const dt=Math.min(50,t-last||16);last=t;mouth+=dt*.012;if(running&&!paused){acc+=dt;if(acc>105){update();acc=0}}draw();raf=requestAnimationFrame(loop)}
+ function setDir(d){if(dirs[d])player.want=d}
+ document.querySelectorAll('.pac-controls button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();setDir(b.dataset.dir)})});
+ addEventListener('keydown',e=>{const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(map[e.key]&&$('#s-games').classList.contains('on')){e.preventDefault();setDir(map[e.key])}});
+ $('#pac-start').addEventListener('click',()=>{reset();running=true;$('#pac-state').textContent='¡A comer corazones!';buzz()});
+ $('#pac-pause').addEventListener('click',()=>{if(over)return;paused=!paused;$('#pac-state').textContent=paused?'Pausado':'¡Sigan jugando!';$('#pac-pause').textContent=paused?'▶ Continuar':'Ⅱ Pausar'});
+ reset();raf=requestAnimationFrame(loop);
+})();
+
+// Tres en raya local para dos personas en el mismo dispositivo.
+(()=>{const board=$('#ttt-board');if(!board)return;let cells=Array(9).fill(''),turn='💗',finished=false;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function render(){board.textContent='';cells.forEach((v,i)=>{const b=el('button','ttt-cell',v);b.type='button';b.setAttribute('aria-label','Casilla '+(i+1)+' '+(v||'vacía'));b.disabled=!!v||finished;b.addEventListener('click',()=>play(i));board.appendChild(b)});$('#ttt-status').textContent=finished?($('#ttt-status').dataset.result||'Partida terminada'):('Turno de '+turn)}
+ function play(i){if(finished||cells[i])return;cells[i]=turn;const line=wins.find(w=>w.every(n=>cells[n]===turn));if(line){finished=true;$('#ttt-status').dataset.result='¡Ganó '+turn+'! 🎉';render();line.forEach(n=>board.children[n].classList.add('win'));buzz();return}if(cells.every(Boolean)){finished=true;$('#ttt-status').dataset.result='¡Empate! 🤝';render();return}turn=turn==='💗'?'🧡':'💗';render()}
+ function reset(){cells=Array(9).fill('');turn='💗';finished=false;delete $('#ttt-status').dataset.result;render()}
+ $('#ttt-reset').addEventListener('click',reset);reset();})();
+
+// Desafío de reflejos con temporizador cancelable.
+(()=>{const zone=$('#reaction-zone'),start=$('#reaction-start'),status=$('#reaction-status');if(!zone||!start)return;let timer=null,ready=false,started=0,armed=false;
+ start.addEventListener('click',()=>{clearTimeout(timer);ready=false;armed=true;zone.className='reaction-zone';zone.textContent='⏳';status.textContent='Esperá a que aparezca el corazón...';start.disabled=true;timer=setTimeout(()=>{if(!armed)return;ready=true;started=performance.now();zone.className='reaction-zone ready';zone.textContent='💚';status.textContent='¡AHORA! ¡Tocá el corazón!';start.disabled=false;start.textContent='Repetir desafío'},1200+Math.random()*2600)});
+ zone.addEventListener('click',()=>{if(!armed)return;if(!ready){clearTimeout(timer);armed=false;zone.className='reaction-zone early';zone.textContent='😅';status.textContent='¡Te adelantaste! Esperá la señal.';start.disabled=false;return}const ms=Math.round(performance.now()-started);armed=false;ready=false;zone.className='reaction-zone';zone.textContent='⚡';status.textContent='Tu reacción: '+ms+' ms. '+(ms<250?'¡Rapidísimo!':ms<400?'¡Muy bien!':'¡A practicar!');buzz()});
+})();
 
 // Retos diarios locales: no guardan datos ni necesitan conexión.
 const DAILY_CHALLENGES=[
