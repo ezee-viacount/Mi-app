@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -351,6 +351,23 @@ $('#go').onclick=async()=>{
   await patchMe({name:n,slot:me.slot,joinedAt:Date.now()});
 };
 $('#edit-me').onclick=()=>openModal(room);
+
+// ---- Bienvenida: inicio de sesión + crear/unirse a sala ----
+let invited='';const wel=$('#welcome');
+function welStep(n){wel.classList.remove('hide');document.body.classList.add('lock');$('#w1').classList.toggle('hide',n!==1);$('#w2').classList.toggle('hide',n!==2);
+  if(n===2&&invited&&!$('#w-code').value){$('#w-code').value=invited;$('#w-hint').textContent='Te invitaron a una sala 💌 Toca "Unirme con código"'}}
+function authErr(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+  const m={'auth/operation-not-allowed':'Ese método aún no está activado en Firebase','auth/unauthorized-domain':'Falta autorizar este dominio en Firebase','auth/email-already-in-use':'Ese correo ya tiene cuenta: toca "Entrar"','auth/invalid-credential':'Correo o contraseña incorrectos','auth/weak-password':'La contraseña necesita 6 o más caracteres','auth/invalid-email':'Correo no válido','auth/network-request-failed':'Sin conexión','auth/invalid-phone-number':'Número no válido','auth/invalid-verification-code':'Código incorrecto','auth/code-expired':'El código venció, pide otro','auth/too-many-requests':'Demasiados intentos, espera un rato','auth/billing-not-enabled':'El SMS necesita el plan Blaze en Firebase'};
+  toast(m[c]||'No se pudo iniciar sesión')}
+const popLogin=P=>async()=>{if(!auth)return toast('Conectando...');try{await signInWithPopup(auth,new P())}catch(e){authErr(e)}};
+$('#w-google').onclick=popLogin(GoogleAuthProvider);
+const mailGo=create=>async()=>{if(!auth)return toast('Conectando...');const m=$('#w-mail').value.trim(),p=$('#w-pass').value;if(!m||!p)return toast('Escribe tu correo y contraseña');
+  try{await(create?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,m,p)}catch(e){authErr(e)}};
+$('#w-in').onclick=mailGo(false);$('#w-new').onclick=mailGo(true);
+$('#w-reset').onclick=async()=>{const m=$('#w-mail').value.trim();if(!m)return toast('Escribe tu correo arriba');try{await sendPasswordResetEmail(auth,m);toast('Te enviamos un correo para cambiarla')}catch(e){authErr(e)}};
+function startRoom(code){room=code;ls.set('nr_room',room);try{history.replaceState(null,'','#'+room)}catch(e){}listenRoom(room);renderAll();wel.classList.add('hide');openModal(room)}
+$('#w-create').onclick=()=>startRoom(newCode());
+$('#w-join').onclick=()=>{const c=clean($('#w-code').value);if(c.length<8)return toast('El código tiene entre 8 y 12 letras y números');startRoom(c)};
 
 function setBadge(t,n){
   const b=document.querySelector('nav button[data-t="'+t+'"]');if(!b)return;
@@ -2716,7 +2733,7 @@ $('#leave').onclick=async()=>{
   clearRoomListeners();me=null;ls.remove('nr_me');ls.remove('nr_room');
   const freshCode=newCode();room=freshCode;ls.set('nr_room',room);
   try{history.replaceState(null,'','#'+room)}catch(e){}
-  listenRoom(room);renderAll();openModal(freshCode);
+  listenRoom(room);renderAll();welStep(2);
 };
 
 function beat(){
@@ -2779,9 +2796,9 @@ addEventListener('online',()=>{networkOnline=true;updateConnectionLabel()});
 addEventListener('offline',()=>{networkOnline=false;updateConnectionLabel();toast('Sin internet 📥')});
 setInterval(tick,1000);setInterval(refreshClock,60000);
 
-room=clean(location.hash)||clean(ls.get('nr_room'))||newCode();
+invited=clean(location.hash);room=clean(location.hash)||clean(ls.get('nr_room'))||newCode();
 ls.set('nr_room',room);try{history.replaceState(null,'','#'+room)}catch(e){}
-me=ls.get('nr_me');renderAll();if(!me)openModal(room);
+me=ls.get('nr_me');renderAll();if(!me)welStep(1);
 
 (async()=>{
   try{
@@ -2790,7 +2807,8 @@ me=ls.get('nr_me');renderAll();if(!me)openModal(room);
     catch(e){const {getFirestore}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');db=getFirestore(app)}
     auth=getAuth(app);
     onAuthStateChanged(auth,user=>{
-      if(user){listenRoom(room);updateConnectionLabel();setTimeout(beat,1500)}
+      if(user){listenRoom(room);updateConnectionLabel();setTimeout(beat,1500);if(!me)welStep(2)}
+      else if(!me)welStep(1);
       else if(navigator.onLine){signInAnonymously(auth).catch(()=>$('#conn').textContent='Sin conexión')}
       else{$('#conn').textContent='Sin internet'}
     });

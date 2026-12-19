@@ -76,8 +76,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .clickable-card{cursor:pointer}
 .empty{text-align:center;color:var(--mut);padding:16px 8px;line-height:1.5}.hide{display:none!important}
 .link{background:var(--in);border:1px dashed var(--bd);border-radius:12px;padding:10px;font-size:13px;word-break:break-all;margin:8px 0}
-#modal{position:fixed;inset:0;background:rgba(45,10,20,.58);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(10px)}
-#modal .card{width:100%;max-width:390px;margin:0;padding:22px}
+#modal,#welcome{position:fixed;inset:0;background:rgba(45,10,20,.58);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(10px)}
+#modal .card,#welcome .card{width:100%;max-width:390px;margin:0;padding:22px}
+#welcome{z-index:60}
+#welcome .btn{width:100%;margin-top:8px}#welcome .row .btn{width:auto;flex:1;margin-top:0}
+#welcome input{margin-top:8px}
+.w-sub{text-align:center;color:var(--mut);font-size:14px;margin:0 0 6px}
+.w-or{text-align:center;color:var(--mut);font-size:12px;margin:12px 0 2px}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .slots label{border:2px solid var(--bd);border-radius:14px;padding:10px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
 .slots input{display:none}
