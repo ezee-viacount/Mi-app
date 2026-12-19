@@ -134,9 +134,9 @@
 
     <section id="s-bucket" class="sc">
       <h3>✨ Nuestros planes</h3>
-      <div class="card"><form id="f-b"><input id="in-b" maxlength="120" placeholder="Ej: Ver el atardecer"><div class="row" style="margin-top:8px;flex-wrap:wrap"><select id="cat"><option>✈️ Viajes</option><option>🍝 Comida</option><option>🎬 Citas</option><option>⭐ Sueños</option></select><select id="cost"><option value="">💰 Costo</option><option value="free">🆓 Gratis</option><option value="low">💵 Barato</option><option value="high">💎 Especial</option></select><select id="dur"><option value="">⏱️ Tiempo</option><option value="short">⚡ Rápido (1 h)</option><option value="half">🕒 Medio día</option><option value="day">🌅 Todo el día</option></select><button class="btn" type="submit">Añadir</button></div></form></div>
+      <div class="card"><form id="f-b"><input id="in-b" maxlength="120" placeholder="Ej: Ver el atardecer"><div class="sel-grid" style="margin-top:8px"><select id="cat"><option>✈️ Viajes</option><option>🍝 Comida</option><option>🎬 Citas</option><option>⭐ Sueños</option></select><select id="cost"><option value="">💰 Costo</option><option value="free">🆓 Gratis</option><option value="low">💵 Barato</option><option value="high">💎 Especial</option></select><select id="dur"><option value="">⏱️ Tiempo</option><option value="short">⚡ Rápido (1 h)</option><option value="half">🕒 Medio día</option><option value="day">🌅 Todo el día</option></select><button class="btn" type="submit">Añadir</button></div></form></div>
       <div class="card" style="text-align:center"><h2>¿Qué hacemos hoy? 🎲</h2>
-        <div class="row" style="margin:0 0 10px;flex-wrap:wrap"><select id="rl-cat"><option value="all">Todas</option><option value="✈️">✈️ Viajes</option><option value="🍝">🍝 Comida</option><option value="🎬">🎬 Citas</option><option value="⭐">⭐ Sueños</option></select><select id="rl-cost"><option value="all">Cualquier costo</option><option value="free">🆓 Gratis</option><option value="low">💵 Barato</option><option value="high">💎 Especial</option></select><select id="rl-dur"><option value="all">Cualquier tiempo</option><option value="short">⚡ Rápido (1 h)</option><option value="half">🕒 Medio día</option><option value="day">🌅 Todo el día</option></select></div>
+        <div class="sel-grid" style="margin:0 0 10px"><select id="rl-cat"><option value="all">Todas</option><option value="✈️">✈️ Viajes</option><option value="🍝">🍝 Comida</option><option value="🎬">🎬 Citas</option><option value="⭐">⭐ Sueños</option></select><select id="rl-cost"><option value="all">Todo costo</option><option value="free">🆓 Gratis</option><option value="low">💵 Barato</option><option value="high">💎 Especial</option></select><select id="rl-dur" class="wide"><option value="all">Cualquier tiempo</option><option value="short">⚡ Rápido (1 h)</option><option value="half">🕒 Medio día</option><option value="day">🌅 Todo el día</option></select></div>
         <button class="btn" id="random-plan" type="button">🎲 Girar la ruleta</button><div id="random-result" class="random-result hide" aria-live="polite"></div></div>
       <div class="chips" id="flt"><button class="chip" type="button" data-f="all">Todos</button><button class="chip" type="button" data-f="open">Pendientes</button><button class="chip" type="button" data-f="done">Cumplidos</button></div>
       <div id="bucket"></div>
@@ -149,6 +149,15 @@
           <div class="row" style="margin-top:8px"><button class="btn" type="submit" style="flex:1">Agregar 🎶</button><button class="btn ghost" id="song-rand" type="button">🎲</button></div>
         </form>
         <div id="songs" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><h2>🎬 Para ver juntos</h2>
+        <p style="margin:0 0 10px;color:var(--mut);font-size:13px">Películas y series pendientes. Cuando las vean, márquenlas y pónganles corazones.</p>
+        <form id="f-movie">
+          <input id="mv-title" maxlength="80" placeholder="Título" required>
+          <div class="sel-grid" style="margin-top:8px"><select id="mv-kind"><option value="pelicula">🎬 Película</option><option value="serie">📺 Serie</option></select><button class="btn" type="submit">Agregar 🍿</button></div>
+          <button class="btn ghost" id="mv-rand" type="button" style="margin-top:8px;width:100%">🎲 ¿Qué vemos hoy?</button>
+        </form>
+        <div id="movies" style="margin-top:12px"></div>
       </div>
       <div class="card"><h2>🎟️ Vales "te debo"</h2>
         <p style="margin:0 0 10px;color:var(--mut);font-size:13px">Regálale un vale a tu pareja. Lo canjea con un toque.</p>

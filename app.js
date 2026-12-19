@@ -9,7 +9,7 @@ const firebaseConfig={
 const $=s=>document.querySelector(s);
 const MOODS=[['💭','Pensando en ti'],['🥰','Feliz y enamorad@'],['🥺','Con ganas de verte'],['📚','Ocupad@'],['😴','Con sueño'],['🎧','Escuchando música']];
 const EMOTIONS=[['😊','Feliz'],['🥰','Enamorad@'],['🥺','Te extraño'],['😌','Tranquil@'],['😴','Cansad@'],['😰','Ansios@'],['😢','Triste'],['😤','Frustrad@'],['🤒','Malit@'],['😡','Enojad@']];
-let emotions=[],jarItems=[],songs=[],moments=[],answerDays={},curTab='home',coupons=[],photos=[],places=[],placeFilter='all',quiz=[],sumOff=0;
+let emotions=[],jarItems=[],songs=[],movies=[],moments=[],answerDays={},curTab='home',coupons=[],photos=[],places=[],placeFilter='all',quiz=[],sumOff=0;
 const COLORS={rosa:'#fb7185',durazno:'#fb923c',lila:'#a78bfa',menta:'#34d399'};
 const ACCENTS={
   rosa:{label:'Cereza',light:'#be123c',dark:'#fb7185',borderLight:'#fecdd3',borderDark:'#5a2a37',second:'#f472b6'},
@@ -260,7 +260,7 @@ function watchAnswer(){
 
 function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods();renderCapAlert();renderSummary()}
 function renderAll(){
-  renderMoods();renderNotes();renderBucket();renderSongs();renderMoments();renderCoupons();renderPhotos();renderPlaces();renderQuiz();renderScore();renderSummary();renderDates();renderCapsules();renderLinks();renderQuestion();renderJar();renderEmotions();tick();
+  renderMoods();renderNotes();renderBucket();renderSongs();renderMovies();renderMoments();renderCoupons();renderPhotos();renderPlaces();renderQuiz();renderScore();renderSummary();renderDates();renderCapsules();renderLinks();renderQuestion();renderJar();renderEmotions();tick();
   $('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Sala: '+(room||'—');
   if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10);
 }
@@ -276,7 +276,7 @@ function updateConnectionLabel(){
 function clearRoomListeners(){
   unsubs.forEach(fn=>{try{fn()}catch(e){}});unsubs=[];
   if(ansUnsub){try{ansUnsub()}catch(e){}ansUnsub=null;ansKey=''}
-  people={};meta={};notes=[];bucket=[];events=[];capsules=[];savedLinks=[];answers={};emotions=[];jarItems=[];songs=[];moments=[];answerDays={};coupons=[];photos=[];places=[];quiz=[];
+  people={};meta={};notes=[];bucket=[];events=[];capsules=[];savedLinks=[];answers={};emotions=[];jarItems=[];songs=[];movies=[];moments=[];answerDays={};coupons=[];photos=[];places=[];quiz=[];
   first={};firstT={};peopleLoaded=false;started=false;
 }
 
@@ -299,7 +299,7 @@ function listenRoom(targetRoom){
   },bad));
   unsubs.push(onSnapshot(doc(db,'rooms',targetRoom,'meta','main'),s=>{meta=s.exists()?s.data():{};renderAll()},()=>{}));
   const bySlot=d=>me&&d.slot===me.slot,byName=d=>me&&d.by===me.name;
-  const sN={},sB={},sE={},sL={},sJ={},sS={},sM={},sC={},sP={},sPl={},sQ={};
+  const sN={},sB={},sE={},sL={},sJ={},sS={},sW={},sM={},sC={},sP={},sPl={},sQ={};
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'quiz'),orderBy('at','desc')),s=>{quiz=s.docs.map(x=>({...x.data(),id:x.id}));renderQuiz();notifyNew(s,sQ,'games',d=>'🧠 '+(d.by||'Tu pareja')+' te hizo una pregunta',bySlot)},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'coupons'),orderBy('at','desc')),s=>{coupons=s.docs.map(x=>({...x.data(),id:x.id}));renderCoupons();notifyNew(s,sC,'bucket',d=>'🎟️ '+(d.by||'Tu pareja')+' te regaló un vale: '+d.text,bySlot)},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'photos'),orderBy('at','desc')),s=>{photos=s.docs.map(x=>({...x.data(),id:x.id}));renderPhotos();notifyNew(s,sP,'mem',d=>'📸 Nueva foto de '+(d.by||'tu pareja'),bySlot)},()=>{}));
@@ -309,6 +309,7 @@ function listenRoom(targetRoom){
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'notes'),orderBy('at','desc')),s=>{notes=s.docs.map(x=>({...x.data(),id:x.id}));renderNotes();notifyNew(s,sN,'notes',d=>'💌 Nueva nota de '+(d.author||'tu pareja'),bySlot)},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'bucket'),orderBy('at','desc')),s=>{bucket=s.docs.map(x=>({...x.data(),id:x.id}));renderBucket();notifyNew(s,sB,'bucket',d=>'✨ Nuevo plan: '+d.text,byName)},()=>{}));
   unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'events'),s=>{events=s.docs.map(x=>({...x.data(),id:x.id}));renderDates();notifyNew(s,sE,'dates',d=>'📅 Nueva fecha: '+d.title,byName)},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'movies'),orderBy('at','desc')),s=>{movies=s.docs.map(x=>({...x.data(),id:x.id}));renderMovies();notifyNew(s,sW,'bucket',d=>'🎬 Para ver juntos: '+d.title,bySlot)},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'songs'),orderBy('at','desc')),s=>{songs=s.docs.map(x=>({...x.data(),id:x.id}));renderSongs();notifyNew(s,sS,'bucket',d=>'🎵 Nueva canción: '+d.title,bySlot)},()=>{}));
   unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'capsules'),s=>{capsules=s.docs.map(x=>({...x.data(),id:x.id}));renderCapsules()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'rooms',targetRoom,'links'),orderBy('at','desc')),s=>{savedLinks=s.docs.map(x=>({...x.data(),id:x.id}));renderLinks();notifyNew(s,sL,'notes',d=>'🔗 Nuevo enlace: '+(d.title||''),bySlot)},()=>{}));
@@ -2371,7 +2372,7 @@ function renderSummary(){
   const cnt=arr=>arr.filter(x=>x&&x.at>=a&&x.at<b).length;
   const days=Object.keys(answerDays).filter(k=>k.startsWith(pre)&&answerDays[k]&&answerDays[k].p1&&answerDays[k].p2).length;
   const mom=moments.filter(x=>String(x.date||'').startsWith(pre)).length;
-  const tiles=[['💌','Notas',cnt(notes)],['📖','Recuerdos',mom],['📸','Fotos',cnt(photos)],['🎵','Canciones',cnt(songs)],['🫙','Razones en el frasco',cnt(jarItems)],['💗','Emociones',cnt(emotions)],['🎟️','Vales',cnt(coupons)],['🗺️','Lugares',cnt(places)],['🔥','Días de pregunta juntos',days],['🔗','Enlaces',cnt(savedLinks)]];
+  const tiles=[['💌','Notas',cnt(notes)],['📖','Recuerdos',mom],['📸','Fotos',cnt(photos)],['🎵','Canciones',cnt(songs)],['🎬','Para ver juntos',cnt(movies)],['🫙','Razones en el frasco',cnt(jarItems)],['💗','Emociones',cnt(emotions)],['🎟️','Vales',cnt(coupons)],['🗺️','Lugares',cnt(places)],['🔥','Días de pregunta juntos',days],['🔗','Enlaces',cnt(savedLinks)]];
   let total=0;
   tiles.forEach(([e,l,n])=>{total+=n;const t=el('div','sum-t');t.appendChild(el('b','',e+' '+n));t.appendChild(el('span','',l));g.appendChild(t)});
   const title=base.toLocaleDateString('es',{month:'long',year:'numeric'});
@@ -2533,7 +2534,7 @@ if(hasPin())lockShow();
 /* === COPIA DE SEGURIDAD === */
 $('#backup').onclick=()=>{
   try{
-    const data={app:'Nuestro Rincón',exportedAt:new Date().toISOString(),room,meta,people,notes,bucket,events,capsules,links:savedLinks,jar:jarItems,emotions,songs,moments,coupons,photos,places,quiz,answers:answerDays};
+    const data={app:'Nuestro Rincón',exportedAt:new Date().toISOString(),room,meta,people,notes,bucket,events,capsules,links:savedLinks,jar:jarItems,emotions,songs,movies,moments,coupons,photos,places,quiz,answers:answerDays};
     const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     a.download='nuestro-rincon-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Copia descargada 💾');
@@ -2571,6 +2572,42 @@ $('#song-rand').onclick=()=>{
   if(!songs.length)return toast('Agreguen una canción primero');
   const sg=songs[Math.floor(Math.random()*songs.length)];
   toast('🎲 '+sg.title+(sg.artist?' · '+sg.artist:''));hearts();
+};
+
+/* === PARA VER JUNTOS (películas y series) === */
+function renderMovies(){
+  const box=$('#movies');if(!box)return;box.textContent='';
+  if(!movies.length){box.appendChild(el('p','empty','Todavía no hay nada en la lista. 🍿'));return}
+  const list=[...movies].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+  list.forEach(mv=>{
+    const r=el('div','song mv'+(mv.done?' done':''));r.appendChild(el('div','si',mv.kind==='serie'?'📺':'🎬'));
+    const m=el('div','sm');m.appendChild(el('b','',mv.title||'Sin título'));
+    m.appendChild(el('small','',(mv.kind==='serie'?'Serie':'Película')+' · de '+(mv.by||'alguien')));
+    if(mv.done){
+      const h=el('div','mv-h');
+      for(let i=1;i<=5;i++){const b=el('button',(mv.rating||0)>=i?'on':'',(mv.rating||0)>=i?'💗':'🤍');b.type='button';b.setAttribute('aria-label',i+' de 5');
+        b.onclick=()=>updateDoc(doc(db,'rooms',room,'movies',mv.id),{rating:i}).catch(()=>toast('No se pudo guardar'));h.appendChild(b)}
+      m.appendChild(h);
+    }
+    r.appendChild(m);
+    const st=el('button','mv-st',mv.done?'↩︎ Por ver':'✓ Vista');st.type='button';
+    st.onclick=()=>{if(!requireReady())return;updateDoc(doc(db,'rooms',room,'movies',mv.id),{done:!mv.done,rating:mv.done?0:(mv.rating||0)}).then(()=>{if(!mv.done){hearts();toast('¡Otra para el recuerdo! 💞')}}).catch(()=>toast('No se pudo guardar'))};
+    r.appendChild(st);
+    if(me&&mv.slot===me.slot){const x=el('button','x','✕');x.type='button';x.onclick=()=>{if(confirm('¿Quitar de la lista?'))deleteDoc(doc(db,'rooms',room,'movies',mv.id)).catch(()=>toast('No se pudo borrar'))};r.appendChild(x)}
+    box.appendChild(r);
+  });
+}
+$('#f-movie').onsubmit=async e=>{
+  e.preventDefault();if(!requireReady())return;
+  const title=$('#mv-title').value.trim();if(!title)return toast('Escribe el título');
+  try{
+    await addDoc(collection(db,'rooms',room,'movies'),{title,kind:$('#mv-kind').value,done:false,rating:0,by:me.name,slot:me.slot,at:Date.now()});
+    $('#mv-title').value='';toast('Agregada a la lista 🍿');
+  }catch(err){toast('No se pudo guardar')}
+};
+$('#mv-rand').onclick=()=>{
+  const p=movies.filter(x=>!x.done);if(!p.length)return toast('No hay nada pendiente en la lista');
+  const mv=p[Math.floor(Math.random()*p.length)];toast('🎲 Hoy toca: '+mv.title);hearts();
 };
 
 /* === FRASCO DE RAZONES === */
