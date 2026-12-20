@@ -2708,30 +2708,7 @@ function lockShow(){
   $('#bio-go').classList.toggle('hide',!(ls.get('nr_bio')&&bioOK()));
   document.documentElement.classList.add('locked');
 }
-/* === PANTALLA DE CARGA (al abrir y al desbloquear) === */
-const splashEl=$('#splash');let splashTok=0;
-function splashShow(msg){
-  splashTok++;if(!splashEl)return;
-  $('#sp-sub').textContent=msg||'Cargando…';
-  splashEl.classList.remove('out');document.documentElement.classList.add('splashing');
-}
-function splashHide(delay=0){
-  const tok=++splashTok;
-  setTimeout(()=>{
-    if(tok!==splashTok||!splashEl)return;
-    splashEl.classList.add('out');
-    const a=$('#app');if(a){a.classList.remove('app-in');void a.offsetWidth;a.classList.add('app-in');setTimeout(()=>a.classList.remove('app-in'),900)}
-    setTimeout(()=>{if(tok!==splashTok)return;document.documentElement.classList.remove('splashing');splashEl.classList.remove('out')},520);
-  },delay);
-}
-function lockHide(anim){
-  if(anim){
-    splashShow('Abriendo tu rincón…');
-    requestAnimationFrame(()=>{document.documentElement.classList.remove('locked');pinBuf='';renderPinDots();splashHide(1100)});
-    return;
-  }
-  document.documentElement.classList.remove('locked');pinBuf='';renderPinDots();
-}
+function lockHide(){document.documentElement.classList.remove('locked');pinBuf='';renderPinDots()}
 async function pinPress(k){
   if(pinBusy)return;
   if(k==='del'){pinBuf=pinBuf.slice(0,-1);renderPinDots();return}
@@ -2741,7 +2718,7 @@ async function pinPress(k){
   pinBusy=true;
   const ok=(await pinHash(pinBuf))===ls.get('nr_pin');
   pinBusy=false;
-  if(ok){lockHide(true);return}
+  if(ok){lockHide();return}
   const l=$('#lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');buzz();
   $('#lock-msg').textContent='PIN incorrecto, intenta otra vez';pinBuf='';renderPinDots();
 }
@@ -2787,7 +2764,7 @@ $('#bio-go').onclick=async()=>{
   try{
     await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
       allowCredentials:[{type:'public-key',id:unb64(ls.get('nr_bio'))}],userVerification:'required',timeout:60000}});
-    lockHide(true);
+    lockHide();
   }catch(e){$('#lock-msg').textContent='No se pudo verificar. Usa tu PIN.'}
 };
 document.addEventListener('visibilitychange',()=>{
@@ -3254,6 +3231,3 @@ me=ls.get('nr_me');renderAll();if(!me)welStep(1);
     });
   }catch(e){$('#conn').textContent='Error de conexión';console.error(e)}
 })();
-
-/* Al abrir la app: pantalla de carga breve (mínimo ~1,5 s desde que se abrió) */
-splashHide(Math.max(0,1500-performance.now()));
