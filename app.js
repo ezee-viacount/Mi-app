@@ -263,7 +263,12 @@ function refreshClock(){if(ansUnsub)watchAnswer();renderDates();renderMoods();re
 function renderAll(){
   renderMoods();renderNotes();renderBucket();renderSongs();renderMovies();renderMoments();renderCoupons();renderPhotos();renderPlaces();renderQuiz();renderScore();renderSummary();renderDates();renderCapsules();renderLinks();renderQuestion();renderJar();renderEmotions();renderGamification();tick();
   $('#invite').textContent=room?inviteUrl():'';$('#roominfo').textContent='Sala: '+(room||'—');
-  if(meta.startDate&&document.activeElement!==$('#in-date'))$('#in-date').value=meta.startDate.slice(0,10);
+  // La fecha de aniversario pertenece exclusivamente a la sala activa.
+  // Si la nueva sala no tiene fecha, limpiar el campo para no mostrar la fecha
+  // que quedó en pantalla al visitar previamente otra sala.
+  if(document.activeElement!==$('#in-date')){
+    $('#in-date').value=meta.startDate?String(meta.startDate).slice(0,10):'';
+  }
 }
 
 let networkOnline=navigator.onLine;
@@ -368,7 +373,16 @@ const mailGo=create=>async()=>{if(!auth)return toast('Conectando...');const m=$(
   try{await(create?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,m,p)}catch(e){authErr(e)}};
 $('#w-in').onclick=mailGo(false);$('#w-new').onclick=mailGo(true);
 $('#w-reset').onclick=async()=>{const m=$('#w-mail').value.trim();if(!m)return toast('Escribe tu correo arriba');try{await sendPasswordResetEmail(auth,m);toast('Te enviamos un correo para cambiarla')}catch(e){authErr(e)}};
-function startRoom(code){room=code;ls.set('nr_room',room);try{history.replaceState(null,'','#'+room)}catch(e){}listenRoom(room);renderAll();wel.classList.add('hide');openModal(room)}
+function startRoom(code){
+  // Cambiar de sala descarta inmediatamente cualquier dato visible de la sala anterior.
+  clearRoomListeners();
+  room=clean(code)||newCode();
+  meta={};people={};notes=[];bucket=[];events=[];capsules=[];savedLinks=[];answers={};
+  $('#in-date').value='';
+  ls.set('nr_room',room);
+  try{history.replaceState(null,'','#'+room)}catch(e){}
+  listenRoom(room);renderAll();wel.classList.add('hide');openModal(room);
+}
 $('#w-create').onclick=()=>startRoom(newCode());
 $('#w-join').onclick=()=>{const c=clean($('#w-code').value);if(c.length<8)return toast('El código tiene entre 8 y 12 letras y números');startRoom(c)};
 
@@ -3071,7 +3085,14 @@ me=ls.get('nr_me');renderAll();if(!me)welStep(1);
     catch(e){const {getFirestore}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');db=getFirestore(app)}
     auth=getAuth(app);
     onAuthStateChanged(auth,user=>{
-      if(user){listenRoom(room);updateConnectionLabel();setTimeout(beat,1500);if(!me)welStep(2)}
+      if(user){
+        // No abrir automáticamente una sala recibida por enlace antes de que
+        // la persona elija unirse. Así puede crear una sala propia sin cargar
+        // ni mostrar datos de la sala que venía en el enlace.
+        if(me)listenRoom(room);
+        updateConnectionLabel();setTimeout(beat,1500);
+        if(!me)welStep(2);
+      }
       else if(!me)welStep(1);
       else if(navigator.onLine){signInAnonymously(auth).catch(()=>$('#conn').textContent='Sin conexión')}
       else{$('#conn').textContent='Sin internet'}
