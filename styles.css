@@ -40,7 +40,7 @@ nav button b{font-size:20px;font-weight:400;transition:transform .2s cubic-bezie
 nav button.on{color:var(--ro);background:var(--in);box-shadow:inset 0 0 0 1px var(--bd)}
 nav button.on b{transform:translateY(-2px) scale(1.12)}
 nav button.on::after{content:"";position:absolute;bottom:2px;width:18px;height:3px;border-radius:9px;background:var(--ro)}
-.sc{display:none}.sc.on{display:block;animation:section-in .26s cubic-bezier(.2,.8,.2,1) both}
+.sc{display:none}.sc.on{display:block;animation:section-in .26s cubic-bezier(.2,.8,.2,1) backwards}
 .card{position:relative;overflow:hidden;background:var(--glass);border:1px solid color-mix(in srgb,var(--bd) 78%,transparent);border-radius:24px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
 .card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--ro),var(--accent2),#a78bfa);opacity:.78;pointer-events:none}
 h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ro);margin:0 0 10px}
@@ -106,12 +106,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .daily-challenge p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--mut)}
 
 /* === SALA DE JUEGOS === */
-.game-intro{display:flex;align-items:center;gap:13px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 12%,var(--card)))}
+.game-intro{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px 14px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 12%,var(--card)))}
+.gi-icon{grid-row:1 / span 2;align-self:center;justify-self:center;font-size:34px;line-height:1}
+.gi-copy{min-width:0;width:100%;overflow-wrap:anywhere}
+.gi-copy>b{display:block;font-size:clamp(16px,4.2vw,19px);line-height:1.3}
+.gi-sub{margin:5px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+.game-intro .game-audio-actions{grid-column:2;display:flex;justify-content:flex-start;align-items:stretch;gap:8px;flex-wrap:wrap;width:100%;min-width:0}
+.game-intro .game-audio-actions .btn{flex:1 1 135px;min-width:0;white-space:normal;line-height:1.25;padding:11px 12px;text-align:center}
 .game-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
 .game-tabs::-webkit-scrollbar{display:none}
 .game-tab{flex:0 0 auto;border:1px solid var(--bd);background:var(--in);color:var(--mut);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .18s ease}
 .game-tab.on{background:linear-gradient(115deg,var(--ro),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 4px 12px var(--glow)}
-.game-panel{display:none}.game-panel.on{display:block;animation:section-in .22s ease both}
+.game-panel{display:none}.game-panel.on{display:block;animation:section-in .22s ease backwards}
 .game-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .game-title p,.game-desc{margin:0 0 10px;color:var(--mut);font-size:13px}
 .game-pill{font-size:10px;letter-spacing:.12em;font-weight:900;color:var(--ro);border:1px solid var(--bd);border-radius:99px;padding:5px 10px;white-space:nowrap}
@@ -196,7 +202,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .jar-svg{width:170px;height:206px;overflow:visible;filter:drop-shadow(0 8px 14px rgba(130,45,70,.18))}
 .jar-count{font-size:13px;color:var(--mut);margin-top:4px}
 .jar-count b{color:var(--ro);font-size:18px}
-.game-intro{display:flex;align-items:center;gap:13px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 12%,var(--card)))}
+.game-intro{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px 14px;background:linear-gradient(125deg,color-mix(in srgb,var(--ro) 10%,var(--card)),color-mix(in srgb,#a78bfa 12%,var(--card)))}
+.gi-icon{grid-row:1 / span 2;align-self:center;justify-self:center;font-size:34px;line-height:1}
+.gi-copy{min-width:0;width:100%;overflow-wrap:anywhere}
+.gi-copy>b{display:block;font-size:clamp(16px,4.2vw,19px);line-height:1.3}
+.gi-sub{margin:5px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+.game-intro .game-audio-actions{grid-column:2;display:flex;justify-content:flex-start;align-items:stretch;gap:8px;flex-wrap:wrap;width:100%;min-width:0}
+.game-intro .game-audio-actions .btn{flex:1 1 135px;min-width:0;white-space:normal;line-height:1.25;padding:11px 12px;text-align:center}
 .gi-icon{font-size:34px}
 .gi-sub{margin:3px 0 0;color:var(--mut);font-size:13px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 12px}
@@ -446,16 +458,134 @@ html.locked #lock{display:flex}
 /* === Pantalla completa de juegos === */
 #s-games canvas{touch-action:none}
 #toast{z-index:400}
-.gfs-btn{display:block;margin:0 0 8px auto}
-body.gfs-on{overflow:hidden}
-.game-panel.gfs{position:fixed;inset:0;z-index:300;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 54px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:linear-gradient(145deg,var(--bg1),var(--bg2))}
-.game-panel.gfs>.card{margin:0 auto;max-width:none;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:none;background:transparent;border:0;padding:0}
-.game-panel.gfs .gfs-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:320;margin:0;min-height:40px;padding:8px 14px}
-.game-panel.gfs .game-title,.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .inv-pad,.game-panel.gfs .pong-pad{display:none}
-.game-panel.gfs .pac-bar{width:100%}
-.game-panel.gfs .fl-wrap,.game-panel.gfs .brk-wrap{max-width:100%}
+/* === Tetris clásico === */
+.tetris-card{width:100%;}
+.tetris-hud{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.tetris-layout{display:flex;align-items:flex-start;justify-content:center;gap:12px;width:100%;}
+.tetris-board-wrap{flex:0 1 auto;min-width:0;background:#090d1b;border:2px solid #5367a5;border-radius:16px;padding:5px;box-shadow:inset 0 0 24px #02040b,0 8px 24px rgba(20,35,90,.25)}
+#tetris-canvas{display:block;width:auto;height:auto;max-width:100%;touch-action:none;border-radius:9px}
+.tetris-side{width:112px;flex:0 0 112px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.tetris-next{background:var(--in);border:1px solid var(--bd);border-radius:13px;padding:7px;text-align:center}
+.tetris-next span{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--mut)}
+#tetris-next{display:block;width:100%;height:auto;margin:2px auto 0}
+.tetris-theme{border:1px solid var(--bd);background:var(--in);border-radius:12px;padding:8px 4px;text-align:center;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--ro)}
+.tetris-help{font-size:10px;line-height:1.45;color:var(--mut);margin:0;text-align:center}
+.tetris-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:390px;margin:12px auto 0;width:100%}
+.tetris-controls button{min-width:0;height:48px;border:1px solid var(--bd);border-radius:13px;background:var(--in);color:var(--ro);font-size:22px;font-weight:900;touch-action:manipulation}
+.tetris-controls button:active{transform:scale(.94);background:var(--bd)}
+.tetris-actions{justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tetris-status{min-height:20px}
+@media(max-width:420px){.tetris-layout{gap:7px}.tetris-side{width:82px;flex-basis:82px}.tetris-help{font-size:9px}.tetris-controls button{height:44px}}
+
+/* Progreso, racha compartida y llama */
+.game-audio-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.achievement-list{display:flex;flex-wrap:wrap;gap:6px}.achievement{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);border-radius:99px;background:var(--in);padding:5px 8px;font-size:10px;font-weight:800;color:var(--tx)}.achievement-empty{font-size:11px;color:var(--mut)}
 
 /* Ajustes visuales de Serpiente: tablero amplio y controles táctiles inmediatos */
 .snake-wrap{width:min(100%,540px);box-sizing:border-box;padding:8px;background:radial-gradient(ellipse at 50% 40%,#17394a 0%,#101a32 58%,#100d25 100%);border-color:#34d399;box-shadow:inset 0 0 34px rgba(16,185,129,.12),0 10px 28px rgba(16,185,129,.12)}
 #snake-canvas{display:block;max-width:100%;height:auto;border-radius:12px;touch-action:none}
 .snake-pad button{touch-action: none}
+
+/* === Pantalla completa de juegos (v13): ocupa todo, sin línea de color ni botón encima del marcador === */
+#s-games canvas{touch-action:none}
+#toast{z-index:400}
+.gfs-btn{display:block;margin:0 0 8px auto}
+.gfs-bar{display:none}
+.gfs-inner{display:block}
+body.gfs-on{overflow:hidden;overscroll-behavior:none}
+.game-panel.gfs{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;overflow:hidden;animation:none;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  background:linear-gradient(145deg,var(--bg1),var(--bg2))}
+.game-panel.gfs .gfs-bar{display:flex;align-items:center;gap:8px;flex:none;padding:8px 10px 2px}
+.gfs-ttl{flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.gfs-bar .btn{min-height:42px;padding:8px 14px;margin:0}
+.game-panel.gfs>.card{flex:1 1 0;min-height:0;margin:0;padding:4px 8px 8px;border:0;border-radius:0;background:transparent;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:6px;animation:none!important;transform:none!important;width:100%;max-width:none}
+.game-panel.gfs.gfs-scroll>.card{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.game-panel.gfs::before,.game-panel.gfs::after,.game-panel.gfs>.card::before,.game-panel.gfs>.card::after{display:none!important;content:none!important}
+.game-panel.gfs>.gfs-btn,.game-panel.gfs .game-title,.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .inv-pad,.game-panel.gfs .pong-pad,
+.game-panel.gfs .tetris-help,.game-panel.gfs #tet-status{display:none!important}
+.game-panel.gfs .pac-bar{width:100%;flex:none;margin:0;padding:6px 10px;border-radius:14px}
+.game-panel.gfs .fl-wrap,.game-panel.gfs .brk-wrap,.game-panel.gfs .snake-wrap{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;padding:0;border:0;
+  border-radius:16px;overflow:hidden;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.game-panel.gfs #snake-canvas{max-width:none;height:auto;border-radius:0}
+.game-panel.gfs>.card>.row{flex:none;margin:0!important;justify-content:center;gap:8px}
+.game-panel.gfs>.card>.row .btn{min-height:42px;padding:8px 16px}
+.game-panel.gfs>.card>.gfs-inner{flex:none;width:100%}
+/* Tetris en pantalla completa: el tablero usa el alto libre */
+.game-panel.gfs .tetris-hud{flex:none;margin:0 0 4px}
+.game-panel.gfs .tetris-layout{flex:1 1 0;min-height:0;overflow:hidden;align-items:center;justify-content:center}
+.game-panel.gfs .tetris-controls{flex:none;margin:4px auto 0}
+.game-panel.gfs .tetris-actions{flex:none;margin-top:6px}
+.game-panel.gfs .tetris-controls button{height:46px}
+@media(orientation:landscape){.game-panel.gfs .tetris-side{width:76px;flex-basis:76px;gap:6px}}
+
+/* === Racha compartida: llama kawaii (bloqueada hasta 3 días seguidos) === */
+.streak-card{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:"flame main" "pill pill" "today today" "ach ach";
+  gap:8px 14px;align-items:center;padding:16px 16px 14px;border-radius:26px;overflow:hidden;
+  --f1:#c8c1cd;--f2:#b3acb9;--f3:#9d96a4;--f4:#e4dfe8;--f5:#cfc9d5;--face:#6a6370;--cheek:#b79fae;--spark:#8f8896;--rim1:#60a5fa;--rim2:#a78bfa;--rim3:#c084fc;--glow:transparent}
+.streak-card::before{display:none!important}
+.streak-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;
+  background:linear-gradient(100deg,var(--rim1),var(--rim2) 55%,var(--rim3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.streak-card[data-state=unlocked]{--f1:#ff4b2b;--f2:#ff8a1f;--f3:#ffc133;--f4:#fff0a8;--f5:#ffd24a;--face:#5a1f15;--cheek:#ff7a8f;--spark:#ffb02e;--rim1:#fb7185;--rim2:#f43f5e;--rim3:#f472b6;--glow:rgba(255,110,40,.5);
+  box-shadow:0 0 26px rgba(244,63,94,.22)}
+.sk-flame{grid-area:flame;position:relative;width:96px;height:106px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;user-select:none}
+.sk-svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 92%;animation:sk-float 4.2s ease-in-out infinite;filter:drop-shadow(0 0 12px var(--glow))}
+.streak-card[data-state=unlocked] .sk-svg{animation-duration:2.4s}
+.sk-outer{transform-origin:50% 100%;animation:sk-flick 1.5s ease-in-out infinite}
+.sk-tongue{transform-origin:50% 100%;animation:sk-flick 1.8s ease-in-out infinite .3s}.sk-tongue.r{animation-delay:.9s;animation-direction:reverse}
+.sk-inner{transform-origin:50% 100%;animation:sk-flick 1.1s ease-in-out infinite reverse}
+.sk-sparks path{fill:none;stroke:var(--spark);stroke-width:6;stroke-linecap:round}
+.streak-card[data-state=locked] .sk-sparks{opacity:.55}
+.sk-eyes{fill:none;stroke:var(--face);stroke-width:3.6;stroke-linecap:round;transform-origin:60px 94px;animation:sk-blink 5.2s infinite}
+.sk-cheek{fill:var(--cheek);opacity:.75}
+.sk-mouth{fill:var(--face);stroke:var(--face);stroke-width:2;stroke-linejoin:round}
+.streak-card[data-state=unlocked] .sk-mouth{fill:#8b1d2c;stroke:#8b1d2c}
+.sk-lock{position:absolute;right:-4px;bottom:4px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e4dfe8;color:#4a4350;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.35)}
+.streak-card[data-state=unlocked] .sk-lock{display:none}
+.sk-main{grid-area:main;min-width:0}
+.sk-label{font-size:12.5px;letter-spacing:.13em;font-weight:900;color:var(--tx);line-height:1.2}
+.sk-label b{color:#a78bfa;font-weight:900}
+.streak-card[data-state=unlocked] .sk-label b{color:#f9a8d4}
+.sk-count{display:flex;align-items:baseline;gap:7px;margin-top:2px;font-size:19px;font-weight:900;color:var(--tx)}
+.sk-count b{font-size:46px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:var(--tx)}
+.sk-msg{margin:4px 0 0;font-size:12.5px;line-height:1.35;color:var(--mut)}
+.sk-pill{grid-area:pill;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:8px 18px;border-radius:99px;font-weight:900;font-size:15px;
+  background:var(--in);border:1px solid var(--bd);color:var(--mut)}
+.sk-pill svg{display:block}
+.streak-card[data-state=unlocked] .sk-pill{background:linear-gradient(135deg,#f43f5e,#ec4899);border-color:rgba(255,255,255,.28);color:#fff;
+  box-shadow:0 6px 18px rgba(244,63,94,.38),inset 0 1px 0 rgba(255,255,255,.3)}
+.sk-today{grid-area:today;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sk-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--in);border:1px solid var(--bd);color:var(--mut)}
+.sk-chip.done{color:#16a34a;border-color:#16a34a66}
+.sk-ach{grid-area:ach;justify-content:center}
+.sk-star{position:absolute;color:#ffb02e;opacity:0;pointer-events:none;line-height:1}
+.streak-card[data-state=unlocked] .sk-star{opacity:1;animation:sk-twinkle 2.4s ease-in-out infinite}
+.sk-star.s1{right:16px;top:14px;font-size:22px}.sk-star.s2{right:48px;top:44px;font-size:13px;animation-delay:.7s!important}.sk-star.s3{right:12px;top:70px;font-size:15px;animation-delay:1.3s!important}
+.sk-flame.tap .sk-svg{animation:sk-tap .55s cubic-bezier(.3,1.6,.5,1)}
+.sk-flame.shake .sk-svg{animation:sk-shake .5s}
+.sk-flame.pop .sk-svg{animation:sk-pop 1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sk-float{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-4px) scale(1.015,1.04)}}
+@keyframes sk-flick{0%,100%{transform:skewX(0) scaleY(1)}30%{transform:skewX(-2deg) scaleY(1.035)}65%{transform:skewX(2deg) scaleY(.985)}}
+@keyframes sk-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes sk-twinkle{0%,100%{transform:scale(.55) rotate(0);opacity:.35}50%{transform:scale(1.1) rotate(25deg);opacity:1}}
+@keyframes sk-tap{0%{transform:scale(1)}30%{transform:scale(1.18,.8)}60%{transform:scale(.92,1.14)}100%{transform:scale(1)}}
+@keyframes sk-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes sk-pop{0%{transform:scale(.4) rotate(-12deg);filter:brightness(2.2)}55%{transform:scale(1.28) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+@media(min-width:560px){.streak-card{grid-template-columns:110px minmax(0,1fr) auto;grid-template-areas:"flame main pill" "today today today" "ach ach ach"}.sk-pill{min-width:190px}}
+@media(prefers-reduced-motion:reduce){.sk-svg,.sk-outer,.sk-inner,.sk-eyes,.sk-star{animation:none!important}}
+
+/* Celular acostado: juegos con canvas en 3 columnas (marcador · juego · botones) y juegos de texto con desplazamiento */
+.game-panel.gfs.gfs-land>.card{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.game-panel.gfs.gfs-land .gfs-inner{width:100%}
+@media(orientation:landscape) and (max-height:520px){
+  .game-panel.gfs .gfs-bar{padding:4px 10px 0}
+  .gfs-bar .btn{min-height:36px;padding:6px 12px}
+  .game-panel.gfs.gfs-cv>.card{flex-direction:row;align-items:stretch;gap:8px;padding:4px 8px 6px}
+  .game-panel.gfs.gfs-cv .pac-bar{flex:0 0 138px;width:138px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;margin:0}
+  .game-panel.gfs.gfs-cv>.card>.row{flex:0 0 118px;flex-direction:column;justify-content:center;align-items:stretch}
+  .game-panel.gfs.gfs-cv>.card>.row .btn{width:100%}
+  .game-panel.gfs.gfs-cv .fl-wrap,.game-panel.gfs.gfs-cv .brk-wrap,.game-panel.gfs.gfs-cv .snake-wrap{flex:1 1 0;min-width:0;width:auto;height:auto}
+}
