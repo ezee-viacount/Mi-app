@@ -15,7 +15,14 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<script>try{if(localStorage.getItem('nr_pin'))document.documentElement.classList.add('locked')}catch(e){}</script>
+<script>(function(){var d=document.documentElement;d.classList.add('splashing');setTimeout(function(){d.classList.remove('splashing')},7000);try{var t=JSON.parse(localStorage.getItem('nr_theme'));if(t)d.dataset.theme=t;if(localStorage.getItem('nr_pin'))d.classList.add('locked')}catch(e){}})();</script>
+<div id="splash" aria-hidden="true">
+  <span class="sp-p" style="--x:-80px;--d:0s">💗</span><span class="sp-p" style="--x:-30px;--d:.5s">✨</span><span class="sp-p" style="--x:20px;--d:1s">💖</span><span class="sp-p" style="--x:70px;--d:.3s">🌸</span><span class="sp-p" style="--x:0px;--d:1.4s">💕</span>
+  <div class="sp-heart">💗</div>
+  <h1 class="sp-title">Nuestro Rincón</h1>
+  <p class="sp-sub" id="sp-sub">Cargando…</p>
+  <div class="sp-bar"><i></i></div>
+</div>
 <div id="lock" role="dialog" aria-label="Bloqueo">
   <h1 style="margin:0;font-family:Georgia,serif;font-style:italic;color:var(--ro)">Nuestro Rincón ♥</h1>
   <p id="lock-msg" style="margin:0;color:var(--mut);font-size:14px">Ingresa tu PIN</p>

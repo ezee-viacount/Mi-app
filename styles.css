@@ -589,3 +589,23 @@ body.gfs-on{overflow:hidden;overscroll-behavior:none}
   .game-panel.gfs.gfs-cv>.card>.row .btn{width:100%}
   .game-panel.gfs.gfs-cv .fl-wrap,.game-panel.gfs.gfs-cv .brk-wrap,.game-panel.gfs.gfs-cv .snake-wrap{flex:1 1 0;min-width:0;width:auto;height:auto}
 }
+
+/* ===== Pantalla de carga / animación de entrada ===== */
+#splash{display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--ro) 22%,transparent),transparent 60%),linear-gradient(145deg,var(--bg1),var(--bg2));
+  transition:opacity .5s ease,visibility .5s ease}
+html.splashing #splash{display:flex;animation:spIn .25s ease both}
+#splash.out{opacity:0;visibility:hidden}
+@keyframes spIn{from{opacity:0}to{opacity:1}}
+.sp-heart{font-size:84px;line-height:1;filter:drop-shadow(0 10px 22px var(--glow));animation:spBeat 1.1s ease-in-out infinite}
+@keyframes spBeat{0%,100%{transform:scale(1)}25%{transform:scale(1.2)}50%{transform:scale(.97)}70%{transform:scale(1.1)}}
+.sp-title{margin:6px 0 0;font-family:Georgia,serif;font-style:italic;font-size:32px;letter-spacing:-.5px;background:linear-gradient(100deg,var(--ro),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;animation:spUp .7s cubic-bezier(.2,.8,.2,1) both .1s}
+.sp-sub{margin:0;color:var(--mut);font-size:14px;font-weight:600;animation:spUp .7s cubic-bezier(.2,.8,.2,1) both .25s}
+@keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sp-bar{width:170px;height:6px;border-radius:99px;overflow:hidden;margin-top:10px;background:color-mix(in srgb,var(--ro) 18%,transparent)}
+.sp-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,var(--ro),var(--accent2));animation:spLoad 1.15s ease-in-out infinite}
+@keyframes spLoad{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.sp-p{position:absolute;left:calc(50% + var(--x));bottom:40%;font-size:20px;opacity:0;animation:spFloat 2.4s ease-in infinite;animation-delay:var(--d)}
+@keyframes spFloat{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-150px) scale(1.1);opacity:0}}
+#app.app-in{animation:appIn .6s ease both}
+@keyframes appIn{from{opacity:0}to{opacity:1}}
