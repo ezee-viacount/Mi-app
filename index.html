@@ -249,13 +249,18 @@
       <h3>🎮 Sala de juegos</h3>
       <div class="card game-intro">
         <div class="gi-icon" aria-hidden="true">🧠✨</div>
-        <div style="flex:1;min-width:0"><b>15 juegos sin internet + 1 para dos</b><p class="gi-sub">Con sonidos, récords y niveles. Elige uno y diviértanse.</p></div>
-        <button class="btn sm ghost snd-btn" type="button">🔊 Sonido</button>
+        <div class="gi-copy"><b>15 juegos sin internet + 1 para dos</b><p class="gi-sub">Con sonidos, récords y niveles. Elige uno y diviértanse.</p></div>
+        <div class="game-audio-actions"><button class="btn sm ghost snd-btn" type="button">🔊 Sonido</button><button class="btn sm ghost" id="music-toggle" type="button">🎵 Música: apagada</button></div>
       </div>
       <div class="card" style="text-align:center"><h2>🏆 Marcador de la pareja</h2>
         <div class="grid4" style="grid-template-columns:1fr 1fr"><div><b id="sc-p1">0</b><span id="sc-n1">Pareja 1</span></div><div><b id="sc-p2">0</b><span id="sc-n2">Pareja 2</span></div></div>
         <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="sc-add1" type="button">+1</button><button class="btn sm" id="sc-add2" type="button">+1</button><button class="btn sm ghost" id="sc-reset" type="button">Reiniciar</button></div>
         <p style="margin:8px 0 0;font-size:12px;color:var(--mut)">Suma a mano cuando uno gane un duelo. Tres en raya de dos jugadores suma solo.</p>
+      </div>
+
+      <div class="card streak-pet-card">
+        <div class="streak-copy"><div class="streak-label">🔥 RACHA COMPARTIDA</div><div class="streak-count"><b id="shared-streak">0</b> días</div><p id="streak-message">Los dos tienen que entrar cada día para sumar la racha.</p><div id="achievement-list" class="achievement-list"><span class="achievement-empty">Los logros aparecerán mientras juegan.</span></div></div>
+        <div class="pet-lock" id="pet-lock"><div class="pet-creature" aria-hidden="true"><i></i><b></b><span></span></div><strong id="pet-title">Mascota bloqueada</strong><small id="pet-caption">Se desbloquea al completar 3 días de racha compartida.</small></div>
       </div>
 
       <div class="game-tabs" role="tablist">
@@ -274,6 +279,7 @@
         <button class="game-tab" type="button" data-g="wordle">🔤 Adivina la palabra</button>
         <button class="game-tab" type="button" data-g="inv">👾 Invasores</button>
         <button class="game-tab" type="button" data-g="pong">🏓 Pong</button>
+        <button class="game-tab" type="button" data-g="tetris">🧩 Tetris</button>
         <button class="game-tab" type="button" data-g="quiz">🧠 ¿Me conoces?</button>
       </div>
 
@@ -462,7 +468,7 @@
 
       <div class="game-panel" id="gp-snake">
         <div class="card" style="text-align:center">
-          <div class="game-title" style="text-align:left"><div><h2>🐍 Serpiente</h2><p>Come manzanas y evita chocar con las paredes o contigo mismo.</p></div><span class="game-pill">CLÁSICO</span></div>
+          <div class="game-title" style="text-align:left"><div><h2>🐍 Serpiente</h2><p>Come los corazones y no choques con las paredes ni contigo.</p></div><span class="game-pill">CLÁSICO</span></div>
           <div class="pac-bar">
             <span>Nivel <b id="snake-level">1</b></span>
             <span>Puntos <b id="snake-score">0</b></span>
@@ -520,7 +526,7 @@
       </div>
       <div class="game-panel" id="gp-inv">
         <div class="card" style="text-align:center">
-          <div class="game-title" style="text-align:left"><div><h2>👾 Invasores espaciales</h2><p>Destruye la invasión. Movete con las flechas y mantené pulsado disparar para lanzar una ráfaga controlada.</p></div><span class="game-pill">ACCIÓN</span></div>
+          <div class="game-title" style="text-align:left"><div><h2>👾 Invasores del corazón</h2><p>Dispara a las criaturas antes de que lleguen abajo. Pasa la nave amiga bonus de 100 puntos.</p></div><span class="game-pill">ACCIÓN</span></div>
           <div class="pac-bar"><span>Puntos <b id="inv-score">0</b></span><span>Vidas <b id="inv-lives">💗💗💗</b></span><span>Oleada <b id="inv-wave">1</b></span><span>Récord <b id="inv-best">0</b></span><span id="inv-state">Toca para jugar</span></div>
           <div class="fl-wrap"><canvas id="inv-canvas"></canvas></div>
           <div class="inv-pad">
@@ -528,7 +534,7 @@
             <button type="button" data-d="f" class="fire" aria-label="Disparar">💥</button>
             <button type="button" data-d="r" aria-label="Derecha">▶</button>
           </div>
-          <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="inv-start" type="button">▶ Jugar</button><button class="btn ghost" id="inv-pause" type="button">Ⅱ Pausar</button></div>
+          <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="inv-start" type="button">▶ Jugar</button><button class="btn ghost" id="inv-pause" type="button">Ⅱ Pausar</button><button class="btn ghost" id="inv-auto" type="button">🔫 Auto</button></div>
         </div>
       </div>
 
@@ -542,6 +548,39 @@
             <button type="button" data-d="r" aria-label="Derecha">▶</button>
           </div>
           <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="pong-start" type="button">▶ Jugar</button><button class="btn ghost" id="pong-pause" type="button">Ⅱ Pausar</button></div>
+        </div>
+      </div>
+
+      <div class="game-panel" id="gp-tetris">
+        <div class="card tetris-card">
+          <div class="game-title"><div><h2>🧩 Tetris clásico</h2><p>Encaja las piezas, completa líneas y consigue la mayor puntuación.</p></div><span class="game-pill">ARCADE</span></div>
+          <div class="tetris-hud">
+            <span class="memory-stat">Puntos <b id="tet-score">0</b></span>
+            <span class="memory-stat">Líneas <b id="tet-lines">0</b></span>
+            <span class="memory-stat">Nivel <b id="tet-level">1</b></span>
+            <span class="memory-stat">Récord <b id="tet-best">0</b></span>
+          </div>
+          <div class="tetris-layout">
+            <div class="tetris-board-wrap"><canvas id="tetris-canvas" aria-label="Tablero de Tetris"></canvas></div>
+            <aside class="tetris-side">
+              <div class="tetris-next"><span>PRÓXIMA</span><canvas id="tetris-next" width="120" height="100"></canvas></div>
+              <div class="tetris-theme" id="tet-theme">CLÁSICO</div>
+              <p class="tetris-help">← → mover · ↑ girar · ↓ bajar · Espacio caída rápida</p>
+            </aside>
+          </div>
+          <div class="tetris-controls">
+            <button type="button" data-tet="left" aria-label="Mover a la izquierda">◀</button>
+            <button type="button" data-tet="rotate" aria-label="Girar pieza">↻</button>
+            <button type="button" data-tet="right" aria-label="Mover a la derecha">▶</button>
+            <button type="button" data-tet="down" aria-label="Bajar pieza">▼</button>
+            <button type="button" data-tet="drop" aria-label="Caída rápida">⤓</button>
+          </div>
+          <div class="row tetris-actions">
+            <button class="btn" id="tet-start" type="button">▶ Jugar</button>
+            <button class="btn ghost" id="tet-pause" type="button">Ⅱ Pausar</button>
+            <button class="btn ghost" id="tet-reset" type="button">↻ Reiniciar</button>
+          </div>
+          <p id="tet-status" class="memory-status" aria-live="polite">Pulsa Jugar para empezar.</p>
         </div>
       </div>
 
