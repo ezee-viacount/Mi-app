@@ -621,16 +621,17 @@ const fitRO=window.ResizeObserver?new ResizeObserver(es=>{
     if(p&&p.classList.contains('gfs')&&Math.abs(inner.offsetHeight-(inner._nh||0))>2)requestAnimationFrame(()=>fitDom(p))})
 }):null;
 function syncGameFullscreen(){document.body.classList.toggle('gfs-on',!!document.querySelector('.game-panel.gfs'))}
+let gfsPushed=false;
 function setGFS(p,on){
   if(!p)return;
   if(on){
     document.querySelectorAll('.game-panel.gfs').forEach(x=>{if(x!==p)x.classList.remove('gfs')});
     p.classList.add('gfs');ensureBar(p);syncGameFullscreen();
-    const req=p.requestFullscreen||p.webkitRequestFullscreen;
-    if(req){try{const r=req.call(p);if(r&&typeof r.catch==='function')r.catch(()=>{dispatchEvent(new Event('gfs'))})}catch(e){/* el modo visual CSS sigue disponible */}}
+    /* Pantalla completa solo visual (CSS): sin la API del navegador, para que Android no muestre su aviso */
+    if(!gfsPushed){try{history.pushState({gfs:1},'');gfsPushed=true}catch(e){}}
   }else{
     p.classList.remove('gfs');syncGameFullscreen();fitDom(p);
-    if(document.fullscreenElement&&document.exitFullscreen){try{const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+    if(gfsPushed){gfsPushed=false;try{history.back()}catch(e){}}
   }
   fitDom(p);
   [40,160,420,900].forEach(ms=>setTimeout(()=>{fitDom(p);dispatchEvent(new Event('gfs'))},ms));
@@ -648,6 +649,7 @@ document.addEventListener('fullscreenchange',()=>{
   else dispatchEvent(new Event('gfs'));
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.game-panel.gfs').forEach(p=>setGFS(p,false))});
+addEventListener('popstate',()=>{if(gfsPushed){gfsPushed=false;document.querySelectorAll('.game-panel.gfs').forEach(p=>setGFS(p,false))}});
 addEventListener('resize',()=>{const p=document.querySelector('.game-panel.gfs');if(p){fitDom(p);dispatchEvent(new Event('gfs'))}});
 addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
 const isActive=g=>$('#s-games').classList.contains('on')&&$('#gp-'+g).classList.contains('on')&&document.visibilityState==='visible';
@@ -1237,13 +1239,18 @@ document.querySelectorAll('.seq-btn').forEach(b=>{
       else if(!on&&o.unlock)o.unlock();
     }catch(e){}
   }
+  let pacPushed=false;
   function toggleFS(){
-    if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});lockLandscape(false);return}
-    if(stage.classList.contains('fake-fs')){fakeOff();resize();syncFS();return}
-    if(stage.requestFullscreen){stage.requestFullscreen().then(()=>lockLandscape(true)).catch(()=>fakeOn())}
-    else fakeOn();
+    if(stage.classList.contains('fake-fs')){
+      fakeOff();lockLandscape(false);
+      if(pacPushed){pacPushed=false;try{history.back()}catch(e){}}
+      resize();syncFS();return;
+    }
+    fakeOn();lockLandscape(true);
+    if(!pacPushed){try{history.pushState({pac:1},'');pacPushed=true}catch(e){}}
     setTimeout(()=>{resize();syncFS()},80);
   }
+  addEventListener('popstate',()=>{if(pacPushed){pacPushed=false;if(stage.classList.contains('fake-fs')){fakeOff();lockLandscape(false);resize();syncFS()}}});
   function reset(){
     score=0;lives=3;level=1;state='ready';
     buildLevel();syncHUD();draw();
