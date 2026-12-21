@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Nuestro Rincón ♥</title>
 <link rel="manifest" href="manifest.json">
@@ -214,6 +215,12 @@
       <div class="mem-panel" id="mp-photo">
         <div class="card"><h2>📸 Nuestras fotos</h2>
           <p style="margin:0 0 10px;color:var(--mut);font-size:13px">Pega el enlace de una imagen (.jpg, .png...) o de Google Drive, Dropbox o Imgur y se ve la vista previa. En Drive, la foto tiene que estar compartida con «cualquier persona con el enlace». Los enlaces de Google Fotos se guardan, pero solo para abrir.</p>
+          <div class="photo-up">
+            <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button class="btn" id="photo-pick" type="button" style="width:100%">📷 Subir una foto desde el teléfono</button>
+            <p id="photo-status" class="nr-hint" role="status" aria-live="polite">JPG, PNG o WebP. Se reduce sola y queda guardada solo en su sala.</p>
+            <div class="nr-sep">o pega un enlace</div>
+          </div>
           <form id="f-photo">
             <input id="photo-url" type="url" maxlength="1000" placeholder="https://..." required>
             <input id="photo-cap" maxlength="80" placeholder="Descripción (opcional)" style="margin-top:8px">
@@ -636,12 +643,17 @@
           <button class="btn sm ghost" id="pin-off" type="button">Quitar PIN</button>
         </div>
       </div>
-      <div class="card"><h2>Copia de seguridad 💾</h2><p style="margin:0 0 10px;font-size:13px;color:var(--mut)">Descarga un archivo con todas sus notas, fechas, recuerdos y más.</p><button class="btn sm" id="backup" type="button">Descargar copia</button></div>
+      <div class="card"><h2>Copia de seguridad 💾</h2><p class="nr-hint">Descarga un archivo con sus notas, fechas, recuerdos y más. Para restaurar, elige un archivo descargado desde esta app: solo se agregan los elementos que falten, nunca se borra ni se cambia nada de lo que ya tienen.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" id="backup" type="button">Descargar copia</button><button class="btn sm ghost" id="restore" type="button">Restaurar desde archivo</button></div><input id="restore-file" type="file" accept="application/json,.json" hidden><p id="backup-status" class="nr-hint" role="status" aria-live="polite"></p></div>
       <div class="card"><h2>Fecha de aniversario</h2><div class="row"><input id="in-date" type="date"><button class="btn sm" id="save-date" type="button">Guardar</button></div></div>
       <div class="card"><h2>Colores de la app 🎨</h2><div id="accent-options" class="accent-options"></div></div>
-      <div class="card"><h2>Avisos del teléfono 🔔</h2><p style="margin:0 0 10px;font-size:13px;color:var(--mut)">Te avisa cuando tu pareja te manda algo y la app está abierta en segundo plano. Si cierras la app del todo, no llegan.</p><button class="btn sm" id="noti-btn" type="button">🔔 Activar avisos</button></div>
+      <div class="card"><h2>Avisos del teléfono 🔔</h2><p class="nr-hint">Son avisos locales: llegan cuando la app está abierta o en segundo plano, no cuando se cerró del todo (eso requeriría un servidor de pago). No se avisan tus propias acciones. Elige cuáles recibir:</p><button class="btn sm" id="noti-btn" type="button">🔔 Activar avisos</button><div id="noti-types" class="noti-types" role="group" aria-label="Qué avisos recibir"></div></div>
       <div class="card sound-card"><h2>Sonidos 🔊</h2><p>Efectos de los juegos: notas, aplausos y golpes.</p><button class="btn sm snd-btn" type="button">🔊 Sonido</button></div>
       <div class="card"><h2>Instalar la app 📲</h2><button class="btn sm" id="install" type="button">Instalar Nuestro Rincón</button></div>
+      <div class="card" id="acct-card"><h2>Cuenta y acceso 🔐</h2>
+        <p id="acct-info" class="nr-hint"></p>
+        <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="acct-google" type="button">Vincular con Google</button><button class="btn sm ghost hide" id="acct-free" type="button">Liberar el lugar de mi pareja</button></div>
+        <p id="acct-members" class="nr-hint" role="status"></p>
+      </div>
       <div class="card"><h2>Sala</h2><p id="roominfo" style="margin:0 0 10px;font-size:13px;color:var(--mut)"></p><button class="btn sm ghost" id="leave" type="button">Salir de esta sala</button></div>
     </section>
   </main>

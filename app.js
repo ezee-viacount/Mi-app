@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,linkWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField,getDoc,serverTimestamp,arrayUnion} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCKDebeZaObXd8TL3FKgtA4nCcqt1bP4TA",authDomain:"proyecto-app-19c19.firebaseapp.com",projectId:"proyecto-app-19c19",storageBucket:"proyecto-app-19c19.firebasestorage.app",messagingSenderId:"979251679770",appId:"1:979251679770:web:df770cddee7a0f7f2677a3"
@@ -287,15 +287,15 @@ function clearRoomListeners(){
   first={};firstT={};peopleLoaded=false;started=false;
 }
 
-function listenRoom(targetRoom){
+function listenRoomRaw(targetRoom){
   clearRoomListeners();if(!db||!targetRoom)return;
   const bad=()=>$('#conn').textContent=networkOnline?'Sin sincronización':'● Sin internet';
   unsubs.push(onSnapshot(collection(db,'rooms',targetRoom,'people'),{includeMetadataChanges:true},s=>{
     const nextPeople={};
     s.docs.forEach(x=>{
       const v=x.data(),old=first[x.id],oldT=firstT[x.id];
-      if(started&&old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old){hearts();buzz();toast('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo');sysNotify('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo','home')}
-      if(started&&oldT!==undefined&&me&&x.id!==me.slot&&(v.thinks||0)>oldT){buzz();toast('💭 '+(v.name||'Tu pareja')+' piensa en ti');sysNotify('💭 '+(v.name||'Tu pareja')+' piensa en ti','home')}
+      if(started&&old!==undefined&&me&&x.id!==me.slot&&(v.hugs||0)>old&&notiPref('home')){hearts();buzz();toast('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo');sysNotify('🤗 '+(v.name||'Tu pareja')+' te envió un abrazo','home')}
+      if(started&&oldT!==undefined&&me&&x.id!==me.slot&&(v.thinks||0)>oldT&&notiPref('home')){buzz();toast('💭 '+(v.name||'Tu pareja')+' piensa en ti');sysNotify('💭 '+(v.name||'Tu pareja')+' piensa en ti','home')}
       first[x.id]=v.hugs||0;firstT[x.id]=v.thinks||0;nextPeople[x.id]=v;
     });
     people=nextPeople;peopleLoaded=true;if(!s.metadata.fromCache)started=true;
@@ -387,6 +387,70 @@ function startRoom(code){
 $('#w-create').onclick=()=>startRoom(newCode());
 $('#w-join').onclick=()=>{const c=clean($('#w-code').value);if(c.length<8)return toast('El código tiene entre 8 y 12 letras y números');startRoom(c)};
 
+
+/* === ACCESO A LA SALA: solo sus dos integrantes (la protección real está en las reglas de Firestore) === */
+let memberTok=0,memberList=[];
+async function ensureMember(code){
+  const u=auth&&auth.currentUser;if(!db||!u)return 'offline';
+  const ref=doc(db,'rooms',code),mine='nr_mem_'+code;
+  try{
+    const s=await getDoc(ref);
+    if(!s.exists()){await setDoc(ref,{members:[u.uid],createdAt:serverTimestamp(),v:1});memberList=[u.uid];ls.set(mine,u.uid);return 'ok'}
+    const m=Array.isArray(s.data().members)?s.data().members:[];memberList=m;
+    if(m.includes(u.uid)){ls.set(mine,u.uid);return 'ok'}
+    if(m.length<2){await updateDoc(ref,{members:arrayUnion(u.uid)});memberList=[...m,u.uid];ls.set(mine,u.uid);return 'ok'}
+    return 'full';
+  }catch(e){
+    if(e&&e.code==='permission-denied'){
+      try{await updateDoc(ref,{members:arrayUnion(u.uid)});memberList=[u.uid];ls.set(mine,u.uid);return 'ok'}
+      catch(e2){return (e2&&e2.code==='permission-denied')?'full':'offline'}
+    }
+    return ls.get(mine)===u.uid?'ok':'offline';
+  }
+}
+function roomBlocked(){
+  clearRoomListeners();renderAll();$('#conn').textContent='🔒 Sin acceso';
+  try{welStep(2);$('#w-hint').textContent='No tienes acceso a esa sala: ya tiene sus dos integrantes (o falta publicar las reglas nuevas de Firestore). Crea una sala nueva o usa otro código.'}catch(e){}
+  toast('🔒 No tienes acceso a esa sala');
+}
+function watchMembers(code,tok){
+  try{unsubs.push(onSnapshot(doc(db,'rooms',code),s=>{
+    if(tok!==memberTok||!s.exists())return;
+    const m=Array.isArray(s.data().members)?s.data().members:[];memberList=m;const u=auth&&auth.currentUser;
+    if(u&&m.length&&!m.includes(u.uid)){roomBlocked();return}
+    refreshAcct();
+  },()=>{}))}catch(e){}
+}
+async function listenRoom(targetRoom){
+  const tok=++memberTok;clearRoomListeners();if(!db||!targetRoom)return;
+  const r=await ensureMember(targetRoom);
+  if(tok!==memberTok||targetRoom!==room)return;
+  if(r==='ok'){listenRoomRaw(targetRoom);watchMembers(targetRoom,tok)}
+  else if(r==='full')roomBlocked();
+  else $('#conn').textContent=networkOnline?'Sin sincronización':'● Sin internet';
+  refreshAcct();
+}
+function refreshAcct(){
+  const i=$('#acct-info');if(!i)return;const u=auth&&auth.currentUser;
+  if(!u){i.textContent='Sin sesión iniciada.';return}
+  const prov=u.providerData.map(p=>p.providerId);
+  i.textContent=u.isAnonymous?'Tu sesión no tiene cuenta: si borras los datos del navegador o cambias de teléfono, perderás el acceso a tu sala. Vincúlala con Google para no perderla.':'Sesión protegida con '+(prov.includes('google.com')?'Google':'correo')+(u.email?' ('+u.email+')':'')+'.';
+  $('#acct-google').classList.toggle('hide',!u.isAnonymous);
+  $('#acct-free').classList.toggle('hide',memberList.length<2);
+  $('#acct-members').textContent=memberList.length?'Integrantes autorizados de la sala: '+memberList.length+' de 2.':'';
+}
+$('#acct-google').onclick=async()=>{
+  const u=auth&&auth.currentUser;if(!u)return;
+  try{await linkWithPopup(u,new GoogleAuthProvider());toast('Cuenta vinculada con Google ✅');refreshAcct()}
+  catch(e){const c=e&&e.code;if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast(c==='auth/credential-already-in-use'?'Esa cuenta de Google ya se usa en otro lado. Cierra esta sesión y entra con Google desde el inicio.':'No se pudo vincular la cuenta')}
+};
+$('#acct-free').onclick=async()=>{
+  const u=auth&&auth.currentUser;if(!u||!room)return;
+  if(!confirm('¿Liberar el lugar de tu pareja?\n\nSolo tú conservarás el acceso hasta que ella o él vuelva a entrar con el código de la sala. Úsalo si tu pareja perdió el acceso (por ejemplo, cambió de teléfono).'))return;
+  try{await updateDoc(doc(db,'rooms',room),{members:[u.uid]});memberList=[u.uid];refreshAcct();toast('Lugar liberado 🔓 Tu pareja puede volver a entrar con el código')}
+  catch(e){toast('No se pudo liberar el lugar')}
+};
+
 function setBadge(t,n){
   const b=document.querySelector('nav button[data-t="'+t+'"]');if(!b)return;
   let bd=b.querySelector('.nbadge');
@@ -399,14 +463,14 @@ function notifyNew(s,st,tab,msg,mine){
   if(!st.ready){if(!s.metadata.fromCache)st.ready=true;return}
   s.docChanges().forEach(ch=>{
     if(ch.type!=='added'||ch.doc.metadata.hasPendingWrites)return;
-    const d=ch.doc.data();if(!me||mine(d))return;
+    const d=ch.doc.data();if(!me||mine(d)||!notiPref(tab))return;
     if(curTab===tab&&document.visibilityState==='visible')return;
     toast(msg(d));sysNotify(msg(d),tab);buzz();badgeN[tab]=(badgeN[tab]||0)+1;setBadge(tab,badgeN[tab]);
   });
 }
 function goTab(t){
   curTab=t;badgeN[t]=0;setBadge(t,0);
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-current',x.dataset.t===t?'page':'false')});
   try{const ob=document.querySelector('nav button.on');ob&&ob.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
   document.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',x.id==='s-'+t));
   $('main').scrollTop=0;
@@ -2480,7 +2544,7 @@ $('#f-cpn').onsubmit=async e=>{
   catch(err){toast('No se pudo guardar')}
 };
 
-/* === FOTOS (por enlace) === */
+/* === FOTOS: subidas desde el teléfono (se reducen y se guardan en Firestore, gratis) o por enlace === */
 function safeUrl(u){try{const p=new URL(String(u||''));return ['http:','https:'].includes(p.protocol)?p.href:''}catch(e){return ''}}
 function imgSrc(href){
   try{
@@ -2494,24 +2558,92 @@ function imgSrc(href){
   }catch(e){}
   return href;
 }
+const PH_MAX_CHARS=700000;
+const dataUrlOk=(u,max)=>typeof u==='string'&&u.length<=max&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
+function phSay(m,bad){const s=$('#photo-status');if(!s)return;s.textContent=m;s.classList.toggle('err',!!bad)}
+async function compressImage(file,maxSide,q){
+  const url=URL.createObjectURL(file),img=new Image();
+  try{
+    img.src=url;await img.decode();
+    const sc=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*sc)),h=Math.max(1,Math.round(img.naturalHeight*sc));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(img,0,0,w,h);
+    return {url:cv.toDataURL('image/jpeg',q),w,h};
+  }finally{URL.revokeObjectURL(url)}
+}
+async function dataUrlBlob(u){const r=await fetch(u);return r.blob()}
+async function downloadPhoto(p,u){try{const b=await dataUrlBlob(u),a=el('a');a.href=URL.createObjectURL(b);a.download='nuestro-rincon-foto-'+p.id+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('No se pudo descargar')}}
+async function sharePhoto(p,u){
+  try{
+    const b=await dataUrlBlob(u),f=new File([b],'foto-'+p.id+'.jpg',{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Nuestro Rincón'});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  downloadPhoto(p,u);
+}
+function delPhoto(p){
+  if(!confirm('¿Quitar esta foto? Se borra también del tamaño completo.'))return Promise.resolve(false);
+  const jobs=[deleteDoc(doc(db,'rooms',room,'photos',p.id))];if(p.thumb)jobs.push(deleteDoc(doc(db,'rooms',room,'pdata',p.id)));
+  return Promise.all(jobs).then(()=>true).catch(()=>{toast('No se pudo borrar');return false});
+}
+function openPhoto(p){
+  const prev=document.activeElement,ov=el('div','pv');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',p.caption||'Foto');
+  const img=el('img');img.alt=p.caption||'Foto';img.src=p.thumb;img.className='pv-img loading';
+  const bar=el('div','pv-bar'),close=el('button','btn sm','✕ Cerrar');close.type='button';
+  const share=el('button','btn sm ghost','↗ Compartir'),dl=el('button','btn sm ghost','⬇ Guardar');share.type=dl.type='button';
+  let full=null;const shut=()=>{ov.remove();document.removeEventListener('keydown',esc);try{prev&&prev.focus()}catch(e){}};
+  const esc=e=>{if(e.key==='Escape')shut()};document.addEventListener('keydown',esc);
+  close.onclick=shut;ov.onclick=e=>{if(e.target===ov)shut()};
+  share.onclick=()=>sharePhoto(p,full||p.thumb);dl.onclick=()=>downloadPhoto(p,full||p.thumb);
+  bar.append(close,share,dl);
+  if(me&&p.slot===me.slot){const del=el('button','btn sm ghost','🗑 Borrar');del.type='button';del.onclick=async()=>{if(await delPhoto(p))shut()};bar.appendChild(del)}
+  const cap=el('div','pv-cap',(p.caption?p.caption+' · ':'')+(p.by||'Alguien')+' · '+fmt(p.at||Date.now()));
+  ov.append(img,cap,bar);document.body.appendChild(ov);close.focus();
+  getDoc(doc(db,'rooms',room,'pdata',p.id)).then(s=>{const d=s.exists()?s.data().d:'';if(dataUrlOk(d,PH_MAX_CHARS)){full=d;img.src=d}img.classList.remove('loading')}).catch(()=>{img.classList.remove('loading');toast('No se pudo cargar el tamaño completo')});
+}
 function renderPhotos(){
   const box=$('#photos');if(!box)return;box.textContent='';
   if(!photos.length){box.appendChild(el('p','empty','Todavía no hay fotos. 📸'));return}
   const g=el('div','ph-grid');
   photos.forEach(p=>{
-    const href=safeUrl(p.url);if(!href)return;
-    const c=el('div','ph'),a=el('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
-    const img=el('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=p.caption||'Foto';img.src=imgSrc(href);
-    img.onerror=()=>{a.textContent='🖼️ Abrir foto';a.className='pl'};
-    a.appendChild(img);c.appendChild(a);
-    const pc=el('div','pc');
-    if(me&&p.slot===me.slot){const x=el('button','x','✕');x.type='button';x.onclick=()=>{if(confirm('¿Quitar esta foto?'))deleteDoc(doc(db,'rooms',room,'photos',p.id)).catch(()=>toast('No se pudo borrar'))};pc.appendChild(x)}
+    const c=el('div','ph'),pc=el('div','pc');
+    if(p.thumb){
+      if(!dataUrlOk(p.thumb,60000))return;
+      const b=el('button','pl-btn');b.type='button';b.setAttribute('aria-label','Abrir foto'+(p.caption?': '+p.caption:''));
+      const img=el('img');img.loading='lazy';img.alt=p.caption||'Foto';img.src=p.thumb;b.appendChild(img);b.onclick=()=>openPhoto(p);c.appendChild(b);
+    }else{
+      const href=safeUrl(p.url);if(!href)return;
+      const a=el('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+      const img=el('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=p.caption||'Foto';img.src=imgSrc(href);
+      img.onerror=()=>{a.textContent='🖼️ Abrir foto';a.className='pl'};
+      a.appendChild(img);c.appendChild(a);
+    }
+    if(me&&p.slot===me.slot){const x=el('button','x','✕');x.type='button';x.setAttribute('aria-label','Quitar foto');x.onclick=()=>delPhoto(p);pc.appendChild(x)}
     if(p.caption)pc.appendChild(el('div','',p.caption));
     pc.appendChild(el('small','',(p.by||'Alguien')+' · '+fmt(p.at||Date.now())));
     c.appendChild(pc);g.appendChild(c);
   });
   box.appendChild(g);
 }
+$('#photo-pick').onclick=()=>{if(requireReady())$('#photo-file').click()};
+$('#photo-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!requireReady())return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type))return phSay('Formato no permitido. Usa una foto JPG, PNG o WebP.',true);
+  if(f.size>25*1024*1024)return phSay('La foto pesa más de 25 MB. Elige una más liviana.',true);
+  const btn=$('#photo-pick');btn.disabled=true;phSay('Preparando la foto…');
+  try{
+    let q=.72,side=1280,full;
+    for(let i=0;i<5;i++){full=await compressImage(f,side,q);if(full.url.length<=PH_MAX_CHARS)break;q-=.08;side=Math.round(side*.85)}
+    if(full.url.length>PH_MAX_CHARS)throw new Error('big');
+    let th=await compressImage(f,240,.6);if(th.url.length>60000)th=await compressImage(f,160,.5);
+    if(th.url.length>60000)throw new Error('thumb');
+    const id=doc(collection(db,'rooms',room,'photos')).id;
+    phSay('Guardando en su sala…');
+    await setDoc(doc(db,'rooms',room,'pdata',id),{d:full.url,at:Date.now()});
+    try{await setDoc(doc(db,'rooms',room,'photos',id),{thumb:th.url,w:full.w,h:full.h,caption:$('#photo-cap').value.trim().slice(0,80),by:me.name,slot:me.slot,at:Date.now()})}
+    catch(err){deleteDoc(doc(db,'rooms',room,'pdata',id)).catch(()=>{});throw err}
+    $('#photo-cap').value='';phSay('Foto guardada ✔ ('+Math.round(full.url.length*.75/1024)+' KB)');toast('Foto guardada 📸');
+  }catch(err){phSay(err&&err.message==='big'?'No se pudo reducir lo suficiente esa foto.':'No se pudo guardar la foto. Revisa tu conexión e inténtalo otra vez.',true)}
+  finally{btn.disabled=false}
+};
 $('#f-photo').onsubmit=async e=>{
   e.preventDefault();if(!requireReady())return;
   const url=safeUrl($('#photo-url').value.trim());if(!url)return toast('Enlace no válido (http o https)');
@@ -2633,7 +2765,10 @@ $('#f-qz').onsubmit=async e=>{
   catch(err){toast('No se pudo guardar')}
 };
 
-/* === BLOQUEO CON PIN / HUELLA (solo en este dispositivo) === */
+/* === BLOQUEO CON PIN / HUELLA (solo en este dispositivo) ===
+   Importante: el PIN es un candado de la pantalla de ESTE teléfono. La protección real de los datos
+   está en las reglas de Firestore (solo los dos integrantes de la sala pueden leerlos). */
+/*PIN-BEGIN*/
 async function pinHash(p){
   const s='nr:'+p;
   try{
@@ -2644,10 +2779,36 @@ async function pinHash(p){
   }catch(e){}
   let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+h;
 }
-const hasPin=()=>!!ls.get('nr_pin');
+const PIN_IT=150000;
+const b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u))),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pinKey(pin,salt,it){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('nr2:'+pin),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256));
+}
+async function pinMake(pin){const salt=crypto.getRandomValues(new Uint8Array(16));return {v:2,len:pin.length,it:PIN_IT,salt:b64e(salt),h:b64e(await pinKey(pin,salt,PIN_IT))}}
+async function pinCheck(pin){
+  const rec=ls.get('nr_pin2');
+  if(rec&&rec.v===2){
+    const h=await pinKey(pin,b64d(rec.salt),rec.it),exp=b64d(rec.h);let d=h.length^exp.length;
+    for(let i=0;i<exp.length;i++)d|=h[i]^exp[i];return d===0;
+  }
+  const old=ls.get('nr_pin');
+  if(old&&(await pinHash(pin))===old){ls.set('nr_pin2',await pinMake(pin));ls.remove('nr_pin');return true}
+  return false;
+}
+const hasPin=()=>!!(ls.get('nr_pin2')||ls.get('nr_pin'));
+const pinLen=()=>{const r=ls.get('nr_pin2');return r&&r.len?r.len:4};
+function pinWait(){const f=ls.get('nr_pinfail')||{n:0,until:0};return Math.max(0,(f.until||0)-Date.now())}
+function pinFail(){const f=ls.get('nr_pinfail')||{n:0,until:0};f.n=(f.n||0)+1;if(f.n>=5)f.until=Date.now()+Math.min(900000,15000*Math.pow(2,f.n-5));ls.set('nr_pinfail',f)}
+const pinFine=()=>ls.remove('nr_pinfail');
+/*PIN-END*/
 let pinBuf='',lockHiddenAt=0,pinBusy=false;
 const bioOK=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
-function renderPinDots(){document.querySelectorAll('#pin-dots i').forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))}
+function renderPinDots(){
+  const box=$('#pin-dots'),n=pinLen();
+  while(box.children.length<n)box.appendChild(el('i'));while(box.children.length>n)box.lastChild.remove();
+  [...box.children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length));
+}
 function lockShow(){
   if(!hasPin())return;
   pinBuf='';renderPinDots();$('#lock-msg').textContent='Ingresa tu PIN';
@@ -2657,41 +2818,50 @@ function lockShow(){
 function lockHide(){document.documentElement.classList.remove('locked');pinBuf='';renderPinDots()}
 async function pinPress(k){
   if(pinBusy)return;
+  const w=pinWait();if(w>0){$('#lock-msg').textContent='Demasiados intentos. Espera '+Math.ceil(w/1000)+' s';return}
   if(k==='del'){pinBuf=pinBuf.slice(0,-1);renderPinDots();return}
-  if(pinBuf.length>=4)return;
+  if(pinBuf.length>=pinLen())return;
   pinBuf+=k;renderPinDots();
-  if(pinBuf.length<4)return;
+  if(pinBuf.length<pinLen())return;
   pinBusy=true;
-  const ok=(await pinHash(pinBuf))===ls.get('nr_pin');
+  let ok=false;try{ok=await pinCheck(pinBuf)}catch(e){}
   pinBusy=false;
-  if(ok){lockHide();return}
+  if(ok){pinFine();lockHide();return}
+  pinFail();
   const l=$('#lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');buzz();
-  $('#lock-msg').textContent='PIN incorrecto, intenta otra vez';pinBuf='';renderPinDots();
+  const w2=pinWait();$('#lock-msg').textContent=w2>0?'Demasiados intentos. Espera '+Math.ceil(w2/1000)+' s':'PIN incorrecto, intenta otra vez';pinBuf='';renderPinDots();
 }
 (()=>{
   const pad=$('#pin-pad');
   ['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{
     if(k===''){pad.appendChild(el('span'));return}
-    const b=el('button','',k==='del'?'⌫':k);b.type='button';b.onclick=()=>pinPress(k);pad.appendChild(b);
+    const b=el('button','',k==='del'?'⌫':k);b.type='button';b.setAttribute('aria-label',k==='del'?'Borrar último número':'Número '+k);b.onclick=()=>pinPress(k);pad.appendChild(b);
   });
 })();
 function renderLockCard(){
   const on=hasPin(),bio=!!ls.get('nr_bio');
-  $('#lock-info').textContent=on?('Esta app pide PIN al abrirla'+(bio?' y permite huella o rostro':'')+'. Se bloquea sola si la dejas más de 30 segundos. Solo vale en este dispositivo.'):'Pon un PIN de 4 números para que nadie más abra la app en este dispositivo.';
+  $('#lock-info').textContent=on?('Esta app pide PIN al abrirla'+(bio?' y permite huella o rostro':'')+'. Se bloquea sola si la dejas más de 30 segundos. Es un candado de este teléfono: tus datos están protegidos además por tu cuenta y por las reglas de la sala.'):'Pon un PIN de 4 a 6 números para que nadie más abra la app en este dispositivo.';
   $('#pin-set').textContent=on?'Cambiar PIN':'Crear PIN';
   ['#pin-now','#pin-off'].forEach(s=>$(s).classList.toggle('hide',!on));
   $('#bio-on').classList.toggle('hide',!on||!bioOK());
   $('#bio-on').textContent=bio?'👆 Desactivar huella':'👆 Activar huella / rostro';
 }
-async function askPin(msg){const p=prompt(msg);if(p===null)return false;const ok=(await pinHash(p))===ls.get('nr_pin');if(!ok)toast('PIN incorrecto');return ok}
+async function askPin(msg){
+  const w=pinWait();if(w>0){toast('Demasiados intentos. Espera '+Math.ceil(w/1000)+' s');return false}
+  const p=prompt(msg);if(p===null)return false;
+  let ok=false;try{ok=await pinCheck(p)}catch(e){}
+  if(!ok){pinFail();toast('PIN incorrecto')}else pinFine();
+  return ok;
+}
 $('#pin-set').onclick=async()=>{
   if(hasPin()&&!(await askPin('PIN actual')))return;
-  const a=prompt('Elige un PIN de 4 números');if(a===null)return;
-  if(!/^\d{4}$/.test(a))return toast('Debe tener 4 números');
+  const a=prompt('Elige un PIN de 4 a 6 números');if(a===null)return;
+  if(!/^\d{4,6}$/.test(a))return toast('Debe tener entre 4 y 6 números');
   const b=prompt('Repite el PIN');if(b!==a)return toast('No coinciden');
-  ls.set('nr_pin',await pinHash(a));toast('PIN guardado 🔒');renderLockCard();
+  try{ls.set('nr_pin2',await pinMake(a));ls.remove('nr_pin');pinFine();toast('PIN guardado 🔒');renderLockCard()}
+  catch(e){toast('Este navegador no permite guardar el PIN de forma segura')}
 };
-$('#pin-off').onclick=async()=>{if(!(await askPin('PIN actual')))return;ls.remove('nr_pin');ls.remove('nr_bio');lockHide();toast('PIN quitado');renderLockCard()};
+$('#pin-off').onclick=async()=>{if(!(await askPin('PIN actual')))return;ls.remove('nr_pin');ls.remove('nr_pin2');ls.remove('nr_bio');lockHide();toast('PIN quitado');renderLockCard()};
 $('#pin-now').onclick=()=>lockShow();
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -2720,14 +2890,97 @@ document.addEventListener('visibilitychange',()=>{
 renderLockCard();
 if(hasPin())lockShow();
 
-/* === COPIA DE SEGURIDAD === */
-$('#backup').onclick=()=>{
+/* === COPIA DE SEGURIDAD: exportar y restaurar con validación === */
+/*BK-BEGIN*/
+const BK_COLS=['notes','bucket','events','capsules','links','jar','emotions','songs','movies','moments','coupons','photos','places','quiz'];
+const BK_ID=/^[A-Za-z0-9_-]{1,40}$/,BK_KEY=/^[A-Za-z0-9_ .\-áéíóúüñÁÉÍÓÚÜÑ]{1,60}$/,BK_THUMB=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+function bkClean(v,depth){
+  if(v===null||typeof v==='boolean')return v;
+  if(typeof v==='number')return isFinite(v)?v:0;
+  if(typeof v==='string')return v.slice(0,5000);
+  if(depth>2)return undefined;
+  if(Array.isArray(v))return v.slice(0,200).map(x=>bkClean(x,depth+1)).filter(x=>x!==undefined);
+  if(typeof v==='object'){
+    const r={};let n=0;
+    for(const k of Object.keys(v)){if(n>=40)break;if(!BK_KEY.test(k)||k.startsWith('__'))continue;const c=bkClean(v[k],depth+1);if(c!==undefined){r[k]=c;n++}}
+    return r;
+  }
+  return undefined;
+}
+function bkValidate(obj,existing,safe){
+  const out={items:[],pdata:[],dup:0,bad:0,errors:[],total:0};
+  if(!obj||typeof obj!=='object'||Array.isArray(obj)||obj.app!=='Nuestro Rincón'){out.errors.push('El archivo no es una copia de Nuestro Rincón.');return out}
+  if(Number(obj.version||1)>2){out.errors.push('Esta copia es de una versión más nueva de la app.');return out}
+  for(const col of BK_COLS){
+    const arr=obj[col];if(arr===undefined||arr===null)continue;
+    if(!Array.isArray(arr)){out.errors.push('«'+col+'» no tiene el formato correcto.');continue}
+    if(arr.length>2000){out.errors.push('«'+col+'» tiene demasiados elementos (máximo 2000).');continue}
+    for(const it of arr){
+      out.total++;
+      if(!it||typeof it!=='object'||Array.isArray(it)||!BK_ID.test(String(it.id||''))){out.bad++;continue}
+      const id=String(it.id);
+      if(existing[col]&&existing[col].has(id)){out.dup++;continue}
+      const rest={};for(const k of Object.keys(it))if(k!=='id'&&k!=='thumb')rest[k]=it[k];
+      const rawThumb=it.thumb;
+      const d=bkClean(rest,0);
+      if(!d||!Object.keys(d).length){out.bad++;continue}
+      let ok=true;
+      for(const k of ['url','link']){if(typeof d[k]==='string'&&d[k]!==''){const u=safe(d[k]);if(u)d[k]=u;else ok=false}}
+      if(d.slot!==undefined&&d.slot!=='p1'&&d.slot!=='p2')delete d.slot;
+      if(col==='photos'&&rawThumb!==undefined){
+        if(typeof rawThumb==='string'&&rawThumb.length<=60000&&BK_THUMB.test(rawThumb))d.thumb=rawThumb;else ok=false;
+      }
+      if(col==='photos'&&!d.thumb&&!d.url)ok=false;
+      if(!ok||Object.keys(d).length>40){out.bad++;continue}
+      out.items.push({col,id,data:d});
+    }
+  }
+  if(Array.isArray(obj.pdata)){
+    for(const p of obj.pdata.slice(0,300)){
+      if(p&&BK_ID.test(String(p.id||''))&&typeof p.d==='string'&&p.d.length<=700000&&BK_THUMB.test(p.d))out.pdata.push({id:String(p.id),d:p.d,at:Number(p.at)||Date.now()});else out.bad++;
+    }
+  }
+  return out;
+}
+/*BK-END*/
+async function roomHash(){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nr-room:'+room));return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+function bkSay(m,bad){const s=$('#backup-status');if(!s)return;s.textContent=m;s.classList.toggle('err',!!bad)}
+const bkKeys=()=>({notes,bucket,events,capsules,links:savedLinks,jar:jarItems,emotions,songs,movies,moments,coupons,photos,places,quiz});
+$('#backup').onclick=async()=>{
+  if(!room||!me)return bkSay('Primero entra a una sala.',true);
   try{
-    const data={app:'Nuestro Rincón',exportedAt:new Date().toISOString(),room,meta,people,notes,bucket,events,capsules,links:savedLinks,jar:jarItems,emotions,songs,movies,moments,coupons,photos,places,quiz,answers:answerDays};
+    let pd=null;
+    if(photos.some(p=>p.thumb)&&confirm('¿Incluir las fotos subidas en tamaño completo?\n\nEl archivo puede pesar varios MB.')){
+      bkSay('Reuniendo las fotos…');pd=[];
+      for(const p of photos.filter(p=>p.thumb)){try{const s=await getDoc(doc(db,'rooms',room,'pdata',p.id));if(s.exists()&&s.data().d)pd.push({id:p.id,d:s.data().d,at:s.data().at||0})}catch(e){}}
+    }
+    const keys=bkKeys(),counts={};let total=0;Object.keys(keys).forEach(k=>{counts[k]=keys[k].length;total+=keys[k].length});
+    const data={app:'Nuestro Rincón',version:2,exportedAt:new Date().toISOString(),roomHash:await roomHash(),counts,people,meta:{startDate:meta.startDate||null,cd:meta.cd||null},...keys,answers:answerDays};
+    if(pd)data.pdata=pd;
     const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     a.download='nuestro-rincon-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Copia descargada 💾');
-  }catch(e){toast('No se pudo descargar')}
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    bkSay('Copia descargada: '+total+' elementos'+(pd?' y '+pd.length+' fotos completas':'')+'.');toast('Copia descargada 💾');
+  }catch(e){bkSay('No se pudo crear la copia.',true)}
+};
+$('#restore').onclick=()=>{if(!room||!me)return bkSay('Primero entra a una sala.',true);$('#restore-file').click()};
+$('#restore-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/\.json$/i.test(f.name)&&f.type!=='application/json')return bkSay('Elige un archivo .json descargado desde esta app.',true);
+  if(f.size>30*1024*1024)return bkSay('El archivo pesa más de 30 MB.',true);
+  let obj;try{obj=JSON.parse(await f.text())}catch(err){return bkSay('El archivo está dañado o no es una copia válida.',true)}
+  const existing={};const cur=bkKeys();BK_COLS.forEach(c=>{existing[c]=new Set((cur[c]||[]).map(x=>x.id))});
+  const r=bkValidate(obj,existing,safeUrl);
+  if(r.errors.length&&!r.items.length)return bkSay(r.errors.join(' '),true);
+  if(obj.roomHash&&obj.roomHash!==await roomHash()&&!confirm('Esta copia parece ser de OTRA sala.\n\n¿Agregar su contenido a esta sala de todas formas?'))return bkSay('Restauración cancelada.');
+  if(!r.items.length&&!r.pdata.length)return bkSay('No hay nada nuevo para restaurar ('+r.dup+' ya existían, '+r.bad+' descartados).');
+  if(!confirm('Se agregarán '+r.items.length+' elementos nuevos'+(r.pdata.length?' y '+r.pdata.length+' fotos completas':'')+'.\n'+r.dup+' ya existen y se omiten · '+r.bad+' no son válidos y se descartan.\n\nNo se borra ni se modifica nada de lo que ya tienen. ¿Restaurar?'))return bkSay('Restauración cancelada.');
+  bkSay('Restaurando…');let okN=0,fail=0;
+  const jobs=r.items.map(x=>()=>setDoc(doc(db,'rooms',room,x.col,x.id),x.data));
+  r.pdata.forEach(p=>jobs.push(()=>setDoc(doc(db,'rooms',room,'pdata',p.id),{d:p.d,at:p.at})));
+  for(let i=0;i<jobs.length;i+=15){const res=await Promise.allSettled(jobs.slice(i,i+15).map(j=>j()));res.forEach(x=>x.status==='fulfilled'?okN++:fail++)}
+  bkSay('Restauración lista: '+okN+' agregados'+(fail?', '+fail+' con error':'')+', '+r.dup+' ya existían, '+r.bad+' descartados. (Los perfiles y la racha no se restauran.)',fail>0);
+  toast(fail?'Restauración con errores':'Restauración completada ✅');
 };
 
 /* === PLAYLIST COMPARTIDA === */
@@ -3030,8 +3283,8 @@ let activitySending=false;
 async function recordDailyActivity(){
   if(activitySending||!metaLoaded||!db||!room||!me||!me.slot||!auth||!auth.currentUser)return;
   const key=me.slot+'Days',days=Array.isArray(activityData[key])?activityData[key].slice():[];if(days.includes(todayKey()))return;
-  activitySending=true;days.push(todayKey());while(days.length>90)days.shift();
-  try{await setDoc(doc(db,'rooms',room,'meta','main'),{[key]:days},{merge:true})}catch(e){console.warn('No se pudo actualizar la racha',e)}finally{activitySending=false}
+  activitySending=true;days.push(todayKey());while(days.length>400)days.shift();
+  try{await setDoc(doc(db,'rooms',room,'meta','main'),{[key]:days},{merge:true})}catch(e){console.warn('No se pudo actualizar la racha',e);if(e&&e.code==='permission-denied'&&!window._clockWarn){window._clockWarn=1;toast('⏰ La fecha de tu teléfono parece incorrecta: la racha no se actualizó')}}finally{activitySending=false}
 }
 
 /* Música ambiental generada localmente, sin archivos externos. */
@@ -3248,10 +3501,33 @@ $('#music-toggle').onclick=()=>{GAME_MUSIC.toggle();toast(GAME_MUSIC.on?'Música
   reset();resize();requestAnimationFrame(loop);
 })();
 
+
+/* === ACCESIBILIDAD: nombres para lectores de pantalla === */
+(()=>{
+  const fix=root=>{
+    root.querySelectorAll('button,[role=button]').forEach(b=>{
+      if(b.getAttribute('aria-label'))return;const t=(b.textContent||'').trim();
+      if(t==='✕'||t==='×')b.setAttribute('aria-label','Quitar');else if(!t)b.setAttribute('aria-label',b.title||'Botón');
+    });
+    root.querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(i=>{
+      if((i.labels&&i.labels.length)||i.closest('label'))return;const p=i.placeholder||i.title;if(p)i.setAttribute('aria-label',p);
+    });
+  };
+  let tmr=0;const again=()=>{clearTimeout(tmr);tmr=setTimeout(()=>fix(document.body),400)};
+  const t=$('#toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
+  const nav=document.querySelector('nav');if(nav)nav.setAttribute('aria-label','Secciones');
+  const m=document.querySelector('main');if(m&&!m.id)m.id='contenido';
+  fix(document.body);try{new MutationObserver(again).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})();
+
 /* === AVISOS DEL TELÉFONO (sin servidor: funcionan con la app abierta o en segundo plano) === */
 const NOTI={ok(){return 'Notification' in window&&Notification.permission==='granted'&&ls.get('nr_notif')!==false}};
+const notiPref=t=>{const p=ls.get('nr_noti_tabs')||{};return p[t]!==false};
+const notiQuiet=()=>{if(!ls.get('nr_noti_quiet'))return false;const h=new Date().getHours();return h>=23||h<8};
+const notiSeen=new Map();
+function notiDup(body){const now=Date.now();for(const [k,t] of notiSeen)if(now-t>8000)notiSeen.delete(k);if(notiSeen.has(body))return true;notiSeen.set(body,now);return false}
 function sysNotify(body,tab){
-  if(document.visibilityState==='visible'||!NOTI.ok())return;
+  if(document.visibilityState==='visible'||!NOTI.ok()||!notiPref(tab||'home')||notiQuiet()||notiDup(body))return;
   const title='Nuestro Rincón',opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'nr-'+(tab||'x'),renotify:true,data:{tab:tab||''}};
   const fallback=()=>{try{new Notification(title,opt)}catch(e){}};
   try{
@@ -3265,6 +3541,17 @@ function renderNoti(){
   if(Notification.permission==='denied'){b.textContent='🔕 Bloqueados en el navegador';b.disabled=true;return}
   b.textContent=NOTI.ok()?'🔔 Activados · tocar para desactivar':'🔔 Activar avisos';
 }
+function renderNotiTypes(){
+  const box=$('#noti-types');if(!box)return;box.textContent='';
+  const prefs=ls.get('nr_noti_tabs')||{};
+  [...document.querySelectorAll('nav button[data-t]')].filter(b=>b.dataset.t!=='set').forEach(b=>{
+    const t=b.dataset.t,lab=el('label','chk'),inp=el('input');inp.type='checkbox';inp.checked=prefs[t]!==false;
+    inp.onchange=()=>{const p=ls.get('nr_noti_tabs')||{};p[t]=inp.checked;ls.set('nr_noti_tabs',p)};
+    lab.append(inp,el('span','',' '+b.textContent.trim()));box.appendChild(lab);
+  });
+  const q=el('label','chk'),qi=el('input');qi.type='checkbox';qi.checked=!!ls.get('nr_noti_quiet');qi.onchange=()=>ls.set('nr_noti_quiet',qi.checked);
+  q.append(qi,el('span','',' No molestar de 23:00 a 08:00'));box.appendChild(q);
+}
 $('#noti-btn').onclick=async()=>{
   if(NOTI.ok()){ls.set('nr_notif',false);renderNoti();return toast('Avisos desactivados')}
   let p=Notification.permission;
@@ -3272,7 +3559,7 @@ $('#noti-btn').onclick=async()=>{
   if(p==='granted'){ls.set('nr_notif',true);toast('Avisos activados 🔔')}
   renderNoti();
 };
-renderNoti();
+renderNoti();renderNotiTypes();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='goTab'&&e.data.tab)goTab(e.data.tab)})}catch(e){}
 
 /* === ESCRIBIENDO... === */
