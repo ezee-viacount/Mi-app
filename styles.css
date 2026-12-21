@@ -589,3 +589,54 @@ body.gfs-on{overflow:hidden;overscroll-behavior:none}
   .game-panel.gfs.gfs-cv>.card>.row .btn{width:100%}
   .game-panel.gfs.gfs-cv .fl-wrap,.game-panel.gfs.gfs-cv .brk-wrap,.game-panel.gfs.gfs-cv .snake-wrap{flex:1 1 0;min-width:0;width:auto;height:auto}
 }
+
+/* === Comecorazones a pantalla completa === */
+#pac-stage{display:flex;align-items:center;justify-content:center;width:100%;background:#000;border-radius:16px;overflow:hidden}
+#pac-canvas{display:block;touch-action:none;border-radius:0;max-width:100%}
+.game-panel.pac-full.gfs{background:#000}
+.game-panel.gfs.pac-full>.card{padding:0!important;gap:0!important;overflow:hidden!important;background:#000!important}
+.game-panel.gfs.pac-full #pac-stage{flex:1 1 0;min-height:0;border-radius:0;height:auto}
+.game-panel.gfs.pac-full .gfs-bar{background:#000}
+.game-panel.gfs.pac-full .gfs-ttl{color:#fff}
+/* === Mascota Nube === */
+.sk-flame{width:112px;height:116px}
+.nube,.nube-egg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 92%}
+.nube{display:none}.streak-card[data-pet="1"] .nube{display:block}.streak-card[data-pet="1"] .nube-egg{display:none}
+.nube-egg{animation:egg-wobble 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.streak-card[data-state=locked] .nube-egg{filter:grayscale(.55) drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.n-body{transform-origin:50% 96%;animation:n-bob 2.6s ease-in-out infinite}
+.n-earL{transform-box:fill-box;transform-origin:70% 100%;animation:n-earl 3.4s ease-in-out infinite}
+.n-earR{transform-box:fill-box;transform-origin:30% 100%;animation:n-earr 3.4s ease-in-out infinite .5s}
+.n-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:n-blink 4.6s infinite}
+.nube .n-mouth-sad,.nube .n-tear,.nube .n-eyes-closed,.nube .n-zzz,.nube .acc{display:none}
+.streak-card[data-mood=sad] .n-mouth-sad,.streak-card[data-mood=sad] .n-tear{display:inline}
+.streak-card[data-mood=sad] .n-mouth-happy{display:none}
+.streak-card[data-mood=sad] .n-body{animation-duration:4.8s;filter:saturate(.7)}
+.streak-card[data-night="1"] .n-eyes-open{display:none}.streak-card[data-night="1"] .n-eyes-closed{display:inline}
+.streak-card[data-night="1"] .n-zzz{display:inline;animation:n-zzz 2.6s ease-in-out infinite}
+.streak-card:not([data-stage="0"]) .acc-bow{display:inline}
+.streak-card[data-stage="2"] .acc-crown,.streak-card[data-stage="3"] .acc-crown{display:inline}
+.streak-card[data-stage="3"] .acc-spk{display:inline}
+.spk{animation:n-twinkle 2s ease-in-out infinite}.spk.s2{animation-delay:.6s}.spk.s3{animation-delay:1.1s}
+.sk-flame.tap .nube{animation:n-jump .6s cubic-bezier(.3,1.6,.5,1)}
+.sk-flame.pop .nube{animation:n-pop 1s cubic-bezier(.2,1.6,.4,1)}
+.sk-flame.shake .nube-egg{animation:egg-shake .5s}
+@keyframes n-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.03,.97)}}
+@keyframes n-earl{0%,100%{transform:rotate(0)}40%{transform:rotate(-9deg)}70%{transform:rotate(3deg)}}
+@keyframes n-earr{0%,100%{transform:rotate(0)}40%{transform:rotate(9deg)}70%{transform:rotate(-3deg)}}
+@keyframes n-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes n-jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-22px) scale(.94,1.08)}60%{transform:translateY(0) scale(1.1,.9)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes n-pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}55%{transform:scale(1.18) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes n-zzz{0%,100%{opacity:.2;transform:translateY(4px)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes n-twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes egg-wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(0)}}
+@keyframes egg-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.n-body,.n-earL,.n-earR,.n-eyes,.nube-egg,.spk{animation-play-state:running}
+.medal-head{flex:1 1 100%;text-align:center;font-size:11.5px;font-weight:900;letter-spacing:.1em;color:var(--mut);margin:6px 0 2px}
+.achievement-list.sk-ach{gap:8px}
+.medal{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:var(--in);font-size:20px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.medal.locked{filter:grayscale(1);opacity:.4;font-size:15px}
+.medal:not(.locked){box-shadow:0 0 0 2px rgba(251,191,36,.35),0 4px 10px rgba(0,0,0,.18)}
+.medal:active{transform:scale(.9)}
+
+.sk-flame.shake .nube{animation:egg-shake .5s}
