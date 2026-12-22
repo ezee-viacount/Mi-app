@@ -53,7 +53,14 @@
     <h1 style="text-align:center">Nuestro Rincón ♥</h1>
     <div id="w1">
       <p class="w-sub">Inicia sesión para empezar</p>
-      <button class="btn" id="w-google" type="button">Continuar con Google</button>
+      <button class="btn google-link-btn" id="w-google" type="button">
+        <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.8z"/>
+          <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3C9.2 39.5 16 44 24 44z"/>
+          <path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18z"/>
+          <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16 4 9.2 8.5 5.8 15l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z"/>
+        </svg><span>Continuar con Google</span>
+      </button>
       <div class="w-or">o con tu correo</div>
       <input id="w-mail" type="email" placeholder="Correo" autocomplete="email">
       <input id="w-pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
@@ -571,8 +578,8 @@
       </div>
       <div class="game-panel" id="gp-inv">
         <div class="card" style="text-align:center">
-          <div class="game-title" style="text-align:left"><div><h2>👾 Invasores espaciales</h2><p>Destruye la invasión. Movete con las flechas y mantené pulsado disparar para lanzar una ráfaga controlada.</p></div><span class="game-pill">ACCIÓN</span></div>
-          <div class="pac-bar"><span>Puntos <b id="inv-score">0</b></span><span>Vidas <b id="inv-lives">💗💗💗</b></span><span>Oleada <b id="inv-wave">1</b></span><span>Récord <b id="inv-best">0</b></span><span id="inv-state">Toca para jugar</span></div>
+          <div class="game-title" style="text-align:left"><div><h2>👾 Invasores espaciales</h2><p>Destruye la invasión. Mové el cohete con los botones y mantené pulsado disparar para lanzar una ráfaga controlada.</p></div><span class="game-pill">ACCIÓN</span></div>
+          <div class="pac-bar"><span>Puntos <b id="inv-score">0</b></span><span>Vidas <b id="inv-lives">💗💗💗</b></span><span>Oleada <b id="inv-wave">1</b></span><span>Récord <b id="inv-best">0</b></span><span id="inv-state">Pulsa Jugar</span></div>
           <div class="fl-wrap"><canvas id="inv-canvas"></canvas></div>
           <div class="inv-pad">
             <button type="button" data-d="l" aria-label="Izquierda">◀</button>
@@ -598,17 +605,17 @@
 
       <div class="game-panel" id="gp-tetris">
         <div class="card">
-          <div class="game-title"><div><h2>🧩 Tetris</h2><p>Clásico e infinito: desliza para mover, toca para girar, baja el dedo para acelerar y tira hacia abajo para soltar la pieza. Toca el cuadro de arriba a la derecha para guardar una pieza.</p></div><span class="game-pill">ARCADE</span></div>
+          <div class="game-title"><div><h2>🧩 Tetris</h2><p>Clásico e infinito: usa los botones para mover, girar, bajar y soltar la pieza. También puedes guardar una pieza y pausar la partida.</p></div><span class="game-pill">ARCADE</span></div>
           <div class="pac-bar">
-            <span>Puntos <b id="tet-score">0</b></span><span>Nivel <b id="tet-level">1</b></span><span>Líneas <b id="tet-lines">0</b></span><span>Récord <b id="tet-best">0</b></span><span id="tet-state">Toca para jugar</span>
+            <span>Puntos <b id="tet-score">0</b></span><span>Nivel <b id="tet-level">1</b></span><span>Líneas <b id="tet-lines">0</b></span><span>Récord <b id="tet-best">0</b></span><span id="tet-state">Pulsa Jugar</span>
           </div>
           <div class="fl-wrap"><canvas id="tet-canvas" aria-label="Tablero de Tetris"></canvas></div>
           <div class="tetris-controls" role="group" aria-label="Controles de Tetris">
-            <button type="button" data-tet="left" aria-label="Mover a la izquierda">◀</button>
-            <button type="button" data-tet="rotate" aria-label="Girar pieza">↻</button>
-            <button type="button" data-tet="right" aria-label="Mover a la derecha">▶</button>
-            <button type="button" data-tet="down" aria-label="Bajar pieza">▼</button>
-            <button type="button" data-tet="drop" aria-label="Soltar pieza">⤓</button>
+            <button type="button" data-tet="left" aria-label="Mover a la izquierda" title="Mover a la izquierda">◀</button>
+            <button type="button" data-tet="rotate" aria-label="Girar pieza" title="Girar pieza">↻</button>
+            <button type="button" data-tet="right" aria-label="Mover a la derecha" title="Mover a la derecha">▶</button>
+            <button type="button" data-tet="down" aria-label="Bajar pieza" title="Bajar pieza">▼</button>
+            <button type="button" data-tet="drop" aria-label="Soltar pieza" title="Soltar pieza">⤓</button>
           </div>
           <div class="row tetris-actions">
             <button class="btn" id="tet-start" type="button">▶ Jugar</button>
@@ -659,7 +666,15 @@
       <div class="card"><h2>Instalar la app 📲</h2><button class="btn sm" id="install" type="button">Instalar Nuestro Rincón</button></div>
       <div class="card" id="acct-card"><h2>Cuenta y acceso 🔐</h2>
         <p id="acct-info" class="nr-hint"></p>
-        <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="acct-google" type="button">Vincular con Google</button><button class="btn sm ghost hide" id="acct-free" type="button">Liberar el lugar de mi pareja</button></div>
+        <div class="row" style="flex-wrap:wrap"><button class="btn sm google-link-btn" id="acct-google" type="button">
+            <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.8z"/>
+              <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3C9.2 39.5 16 44 24 44z"/>
+              <path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 18z"/>
+              <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16 4 9.2 8.5 5.8 15l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z"/>
+            </svg>
+            <span>Vincular con Google</span>
+          </button></div>
         <p id="acct-members" class="nr-hint" role="status"></p>
       </div>
       <div class="card"><h2>Sala</h2><p id="roominfo" style="margin:0 0 10px;font-size:13px;color:var(--mut)"></p><button class="btn sm ghost" id="leave" type="button">Salir de esta sala</button></div>

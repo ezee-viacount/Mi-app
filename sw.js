@@ -1,6 +1,6 @@
 /* Nuestro Rincón · service worker (offline básico, sin costo) */
-const V = 'nr-v16';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon-192.png'];
+const V = 'nr-v18';
+const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(

@@ -672,3 +672,60 @@ input,select,textarea{font-size:16px}
 .pv-img.loading{filter:blur(3px) brightness(.8)}
 .pv-cap{color:#fff;font-size:14px;text-align:center;max-width:92vw}
 .pv-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* === Pulido de botones y controles dedicados === */
+.google-link-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:11px}
+.google-mark{display:block;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#fff;padding:2px;box-sizing:border-box}
+#install.is-installed{opacity:.72;filter:saturate(.7)}
+#install:disabled{cursor:default;transform:none;box-shadow:none}
+
+/* Invasores: el tablero es visual; todos los movimientos pasan por los botones. */
+#inv-canvas{pointer-events:none;touch-action:none}
+#gp-inv .inv-pad{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,22px);margin:16px auto 8px;width:100%;max-width:360px}
+#gp-inv .inv-pad button{width:clamp(68px,19vw,88px);height:clamp(62px,17vw,76px);min-width:0;border:1px solid rgba(148,163,184,.25);border-radius:22px;
+  display:grid;place-items:center;font-size:clamp(25px,7vw,32px);font-weight:900;color:#e8fffb;
+  background:linear-gradient(155deg,rgba(64,84,110,.9),rgba(20,28,52,.98));
+  box-shadow:0 7px 0 rgba(5,12,31,.72),0 13px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .08s,filter .12s,box-shadow .08s;touch-action:none;user-select:none;-webkit-user-select:none}
+#gp-inv .inv-pad button:active{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 rgba(5,12,31,.72),inset 0 1px 0 rgba(255,255,255,.2);filter:brightness(1.16)}
+#gp-inv .inv-pad .fire{width:clamp(82px,23vw,104px);border:1px solid rgba(255,255,255,.22);color:#fff;background:linear-gradient(145deg,#fb7185,#e11d74 72%,#9d174d);
+  box-shadow:0 7px 0 #831843,0 13px 24px rgba(225,29,114,.25),inset 0 1px 0 rgba(255,255,255,.32)}
+#gp-inv .inv-pad .fire:active{box-shadow:0 2px 0 #831843,inset 0 1px 0 rgba(255,255,255,.32)}
+.game-panel.gfs #gp-inv .inv-pad{margin:8px auto 4px;gap:14px}
+.game-panel.gfs #gp-inv .inv-pad button{width:68px;height:58px}
+.game-panel.gfs #gp-inv .inv-pad .fire{width:88px}
+
+/* Tetris: botones claros, cómodos y sin interacción táctil sobre el tablero. */
+#tet-canvas{pointer-events:none;touch-action:none}
+#gp-tetris .tetris-controls{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2vw,10px);max-width:430px;margin:14px auto 0}
+#gp-tetris .tetris-controls button{height:clamp(50px,14vw,62px);min-height:48px;border:1px solid rgba(148,163,184,.28);border-radius:17px;
+  display:grid;place-items:center;background:linear-gradient(155deg,#28385b,#111b36);color:#e0f2fe;
+  box-shadow:0 6px 0 #080f25,0 10px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.18);
+  font-size:clamp(21px,6vw,28px);font-weight:900;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .08s,filter .12s,box-shadow .08s}
+#gp-tetris .tetris-controls button:active{transform:translateY(4px);box-shadow:0 2px 0 #080f25,inset 0 1px 0 rgba(255,255,255,.18);filter:brightness(1.2)}
+#gp-tetris .tetris-controls button[data-tet="rotate"]{background:linear-gradient(155deg,#a78bfa,#6d28d9);color:#fff;box-shadow:0 6px 0 #4c1d95,0 10px 20px rgba(109,40,217,.22)}
+#gp-tetris .tetris-controls button[data-tet="drop"]{background:linear-gradient(155deg,#34d399,#047857);color:#fff;box-shadow:0 6px 0 #065f46,0 10px 20px rgba(5,150,105,.2)}
+.game-panel.gfs #gp-tetris .tetris-controls{max-width:430px;gap:7px;margin:6px auto 2px}
+.game-panel.gfs #gp-tetris .tetris-controls button{height:48px;min-height:44px}
+
+/* Comecorazones: marco y fondo arcade con brillo suave. */
+#pac-stage{position:relative;isolation:isolate;padding:8px;border:1px solid rgba(129,140,248,.38);border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(76,89,210,.18),transparent 58%),linear-gradient(160deg,#080d2b,#10143c 60%,#080b25);
+  box-shadow:inset 0 0 30px rgba(79,70,229,.13),0 12px 28px rgba(15,23,80,.2);overflow:hidden}
+#pac-stage::before{content:"";position:absolute;inset:5px;border:1px solid rgba(165,180,252,.12);border-radius:15px;pointer-events:none;z-index:1}
+#pac-canvas{position:relative;z-index:0;border-radius:14px;filter:drop-shadow(0 0 7px rgba(79,70,229,.13))}
+.game-panel.gfs #pac-stage{border:0;border-radius:0;padding:4px;background:radial-gradient(ellipse at 50% 30%,#171b5a,#06091e 72%)}
+.game-panel.gfs #pac-stage::before{display:none}
+@media(max-width:420px){
+  #gp-inv .inv-pad{gap:10px;margin-top:12px}
+  #gp-inv .inv-pad button{border-radius:19px}
+  #gp-tetris .tetris-controls{gap:5px}
+  #gp-tetris .tetris-controls button{border-radius:14px}
+  #pac-stage{padding:5px;border-radius:16px}
+}
+/* Corrección de especificidad para los controles cuando el juego ocupa toda la pantalla. */
+.game-panel.gfs#gp-inv .inv-pad{margin:8px auto 4px;gap:14px}
+.game-panel.gfs#gp-inv .inv-pad button{width:68px;height:58px}
+.game-panel.gfs#gp-inv .inv-pad .fire{width:88px}
+.game-panel.gfs#gp-tetris .tetris-controls{max-width:430px;gap:7px;margin:6px auto 2px}
+.game-panel.gfs#gp-tetris .tetris-controls button{height:48px;min-height:44px}
