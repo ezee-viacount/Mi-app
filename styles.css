@@ -30,6 +30,7 @@ body{
   background-attachment:fixed;overflow:hidden;-webkit-font-smoothing:antialiased
 }
 body.lock #app{pointer-events:none}
+html.nr-boot #app,html.nr-gate #app{visibility:hidden!important}
 #app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 header{position:relative;z-index:2;padding:14px 18px 10px;border-bottom:1px solid color-mix(in srgb,var(--bd) 55%,transparent);background:var(--glass);backdrop-filter:blur(16px)}
 header h1{font-family:Georgia,serif;font-style:italic;margin:0;font-size:24px;letter-spacing:-.5px;background:linear-gradient(100deg,var(--ro),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -328,11 +329,11 @@ input,textarea{min-height:48px;border-radius:16px}
 .wd-tile.a{background:#94a3b8;border-color:#94a3b8;color:#fff}
 .wd-tile.reveal{animation:flipIn .5s ease both}
 @keyframes flipIn{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.wd-kb{display:flex;flex-direction:column;gap:7px;align-items:center;margin-top:14px}
-.wd-kb>div{display:flex;gap:5px;justify-content:center}
-.wd-key{min-width:30px;height:52px;padding:0 6px;border-radius:12px;border:1px solid var(--bd);background:var(--in);font-weight:800;font-size:15px;color:var(--tx);cursor:pointer;transition:transform .08s}
+.wd-kb{display:flex;flex-direction:column;gap:7px;align-items:center;margin:14px auto 0;width:100%;max-width:420px}
+.wd-kb>div{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;justify-content:center;width:100%}
+.wd-key{grid-column:span 2;min-width:0;width:100%;height:clamp(42px,12vw,52px);padding:0 2px;border-radius:10px;border:1px solid var(--bd);background:var(--in);font-weight:800;font-size:clamp(12px,3.7vw,15px);color:var(--tx);cursor:pointer;transition:transform .08s}
 .wd-key:active{transform:scale(.92)}
-.wd-key.wide{min-width:60px;font-size:12px}
+.wd-key.wide{grid-column:span 3;min-width:0;font-size:clamp(9px,2.8vw,12px)}
 .wd-key.c{background:#34d399;color:#fff;border-color:#34d399}
 .wd-key.p{background:#fbbf24;color:#fff;border-color:#fbbf24}
 .wd-key.a{background:#cbd5e1;color:#64748b;border-color:#cbd5e1}
@@ -379,10 +380,10 @@ input,textarea{min-height:48px;border-radius:16px}
 #wd-board{max-width:100%;display:flex;flex-direction:column;align-items:center}
 .wd-row{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
 .wd-tile{width:auto;height:auto;flex:0 0 min(56px,15vw);aspect-ratio:1/1;max-width:56px;font-size:clamp(18px,5vw,24px);border-radius:12px}
-.wd-kb{width:100%;max-width:460px;margin:14px auto 0;padding:0 4px;box-sizing:border-box}
-.wd-kb>div{width:100%;display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
-.wd-key{flex:1 1 0;min-width:0;max-width:40px;height:48px;padding:0;font-size:clamp(12px,3.6vw,15px);border-radius:10px}
-.wd-key.wide{flex:1.5 1 0;max-width:62px;font-size:11px}
+.wd-kb{width:100%;max-width:420px;margin:14px auto 0;padding:0 4px;box-sizing:border-box}
+.wd-kb>div{width:100%;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));justify-content:center;gap:5px}
+.wd-key{grid-column:span 2;min-width:0;width:100%;max-width:none;height:clamp(42px,12vw,52px);padding:0 2px;font-size:clamp(12px,3.7vw,15px);border-radius:10px}
+.wd-key.wide{grid-column:span 3;max-width:none;font-size:clamp(9px,2.8vw,12px)}
 .reaction-zone.decoy{background:linear-gradient(135deg,#fecaca,#fca5a5);border-color:#ef4444}
 .accent-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .accent-choice{flex-direction:column;justify-content:center;border-radius:18px;padding:10px 3px;gap:6px;font-size:10.5px;font-weight:700;min-height:0;border:1px solid var(--bd);background:var(--in);text-align:center;line-height:1.1}
@@ -473,6 +474,8 @@ html.locked #lock{display:flex}
 .tetris-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:390px;margin:12px auto 0;width:100%}
 .tetris-controls button{min-width:0;height:48px;border:1px solid var(--bd);border-radius:13px;background:var(--in);color:var(--ro);font-size:22px;font-weight:900;touch-action:manipulation}
 .tetris-controls button:active{transform:scale(.94);background:var(--bd)}
+.game-panel.gfs .tetris-controls{display:grid!important;max-width:390px;width:100%;gap:6px;margin:4px auto 0}
+.game-panel.gfs .tetris-controls button{height:44px;min-height:42px}
 .tetris-actions{justify-content:center;flex-wrap:wrap;margin-top:10px}
 .tetris-status{min-height:20px}
 @media(max-width:420px){.tetris-layout{gap:7px}.tetris-side{width:82px;flex-basis:82px}.tetris-help{font-size:9px}.tetris-controls button{height:44px}}
@@ -504,8 +507,10 @@ body.gfs-on{overflow:hidden;overscroll-behavior:none}
   gap:6px;animation:none!important;transform:none!important;width:100%;max-width:none}
 .game-panel.gfs.gfs-scroll>.card{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .game-panel.gfs::before,.game-panel.gfs::after,.game-panel.gfs>.card::before,.game-panel.gfs>.card::after{display:none!important;content:none!important}
-.game-panel.gfs>.gfs-btn,.game-panel.gfs .game-title,.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .inv-pad,.game-panel.gfs .pong-pad,
+.game-panel.gfs>.gfs-btn,.game-panel.gfs .game-title,.game-panel.gfs .pac-controls,.game-panel.gfs .snake-pad,.game-panel.gfs .pong-pad,
 .game-panel.gfs .tetris-help,.game-panel.gfs #tet-status{display:none!important}
+.game-panel.gfs .inv-pad{display:flex!important;flex:none;justify-content:center;gap:10px;margin:6px auto 0}
+.game-panel.gfs .inv-pad button{width:64px;height:54px;font-size:23px;border-radius:17px}
 .game-panel.gfs .pac-bar{width:100%;flex:none;margin:0;padding:6px 10px;border-radius:14px}
 .game-panel.gfs .fl-wrap,.game-panel.gfs .brk-wrap,.game-panel.gfs .snake-wrap{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;padding:0;border:0;
   border-radius:16px;overflow:hidden;box-shadow:none;display:flex;align-items:center;justify-content:center}
@@ -599,7 +604,7 @@ body.gfs-on{overflow:hidden;overscroll-behavior:none}
 .game-panel.gfs.pac-full .gfs-bar{background:#000}
 .game-panel.gfs.pac-full .gfs-ttl{color:#fff}
 /* === Mascota Nube === */
-.sk-flame{width:112px;height:116px}
+.sk-flame{width:112px;height:116px;justify-self:center;transform:translateX(-7px)}
 .nube,.nube-egg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 92%}
 .nube{display:none}.streak-card[data-pet="1"] .nube{display:block}.streak-card[data-pet="1"] .nube-egg{display:none}
 .nube-egg{animation:egg-wobble 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}

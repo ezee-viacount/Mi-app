@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nuestro Rincón">
+<script>document.documentElement.classList.add('nr-boot')</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -602,7 +603,14 @@
             <span>Puntos <b id="tet-score">0</b></span><span>Nivel <b id="tet-level">1</b></span><span>Líneas <b id="tet-lines">0</b></span><span>Récord <b id="tet-best">0</b></span><span id="tet-state">Toca para jugar</span>
           </div>
           <div class="fl-wrap"><canvas id="tet-canvas" aria-label="Tablero de Tetris"></canvas></div>
-          <div class="row">
+          <div class="tetris-controls" role="group" aria-label="Controles de Tetris">
+            <button type="button" data-tet="left" aria-label="Mover a la izquierda">◀</button>
+            <button type="button" data-tet="rotate" aria-label="Girar pieza">↻</button>
+            <button type="button" data-tet="right" aria-label="Mover a la derecha">▶</button>
+            <button type="button" data-tet="down" aria-label="Bajar pieza">▼</button>
+            <button type="button" data-tet="drop" aria-label="Soltar pieza">⤓</button>
+          </div>
+          <div class="row tetris-actions">
             <button class="btn" id="tet-start" type="button">▶ Jugar</button>
             <button class="btn ghost" id="tet-hold" type="button">⇄ Guardar</button>
             <button class="btn ghost" id="tet-pause" type="button">Ⅱ Pausar</button>

@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,linkWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,linkWithPopup,linkWithRedirect,getRedirectResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,increment,deleteField,getDoc,serverTimestamp,arrayUnion} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -355,7 +355,7 @@ $('#go').onclick=async()=>{
   const prevSlot=me&&me.slot;me={name:n,slot:radio.value};ls.set('nr_me',me);
   // Actualización optimista: evita que el render use el nombre anterior mientras Firebase confirma el cambio.
   people[me.slot]={...(people[me.slot]||{}),name:n,slot:me.slot};
-  $('#modal').classList.add('hide');document.body.classList.remove('lock');renderAll();
+  $('#modal').classList.add('hide');document.body.classList.remove('lock');document.documentElement.classList.remove('nr-gate','nr-boot');renderAll();
   const saved=await patchMe({name:n,slot:me.slot,joinedAt:Date.now()});
   if(saved&&prevSlot&&prevSlot!==me.slot){try{await deleteDoc(doc(db,'rooms',room,'people',prevSlot))}catch(e){console.error(e);toast('El perfil se actualizó, pero no se pudo liberar el lugar anterior')}}
 };
@@ -363,7 +363,7 @@ $('#edit-me').onclick=()=>openModal(room);
 
 // ---- Bienvenida: inicio de sesión + crear/unirse a sala ----
 let invited='';const wel=$('#welcome');
-function welStep(n){wel.classList.remove('hide');document.body.classList.add('lock');$('#w1').classList.toggle('hide',n!==1);$('#w2').classList.toggle('hide',n!==2);
+function welStep(n){document.documentElement.classList.add('nr-gate');wel.classList.remove('hide');document.body.classList.add('lock');$('#w1').classList.toggle('hide',n!==1);$('#w2').classList.toggle('hide',n!==2);
   if(n===2&&invited&&!$('#w-code').value){$('#w-code').value=invited;$('#w-hint').textContent='Te invitaron a una sala 💌 Toca "Unirme con código"'}}
 function authErr(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   const m={'auth/operation-not-allowed':'Ese método aún no está activado en Firebase','auth/unauthorized-domain':'Falta autorizar este dominio en Firebase','auth/email-already-in-use':'Ese correo ya tiene cuenta: toca "Entrar"','auth/invalid-credential':'Correo o contraseña incorrectos','auth/weak-password':'La contraseña necesita 6 o más caracteres','auth/invalid-email':'Correo no válido','auth/network-request-failed':'Sin conexión','auth/invalid-phone-number':'Número no válido','auth/invalid-verification-code':'Código incorrecto','auth/code-expired':'El código venció, pide otro','auth/too-many-requests':'Demasiados intentos, espera un rato','auth/billing-not-enabled':'El SMS necesita el plan Blaze en Firebase'};
@@ -439,10 +439,38 @@ function refreshAcct(){
   $('#acct-free').classList.toggle('hide',memberList.length<2);
   $('#acct-members').textContent=memberList.length?'Integrantes autorizados de la sala: '+memberList.length+' de 2.':'';
 }
+function googleLinkError(e){
+  const c=e&&e.code||'error-desconocido';
+  console.error('Error al vincular Google:',e);
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+  const m={
+    'auth/credential-already-in-use':'Esa cuenta de Google ya está vinculada a otro acceso. No cambié tu sala ni tus datos.',
+    'auth/provider-already-linked':'Esta sesión ya está vinculada con Google.',
+    'auth/operation-not-allowed':'Activa el proveedor Google en Firebase Authentication.',
+    'auth/unauthorized-domain':'Agrega este dominio a Dominios autorizados en Firebase Authentication.',
+    'auth/auth-domain-config-required':'Revisa el authDomain de la configuración de Firebase.',
+    'auth/popup-blocked':'El navegador bloqueó la ventana. Se intentará vincular mediante redirección.',
+    'auth/operation-not-supported-in-this-environment':'Abre la app desde un dominio HTTPS para vincular Google.',
+    'auth/web-storage-unsupported':'El navegador bloqueó el almacenamiento necesario para iniciar sesión.',
+    'auth/network-request-failed':'No hay conexión. Comprueba internet y vuelve a intentarlo.',
+    'auth/too-many-requests':'Firebase limitó temporalmente los intentos. Prueba más tarde.'
+  };
+  toast(m[c]||('No se pudo vincular la cuenta ('+c+'). Revisa la configuración de Firebase.'));
+}
 $('#acct-google').onclick=async()=>{
   const u=auth&&auth.currentUser;if(!u)return;
-  try{await linkWithPopup(u,new GoogleAuthProvider());toast('Cuenta vinculada con Google ✅');refreshAcct()}
-  catch(e){const c=e&&e.code;if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast(c==='auth/credential-already-in-use'?'Esa cuenta de Google ya se usa en otro lado. Cierra esta sesión y entra con Google desde el inicio.':'No se pudo vincular la cuenta')}
+  const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  try{
+    if(mobile){await linkWithRedirect(u,provider);return}
+    await linkWithPopup(u,provider);
+    toast('Cuenta vinculada con Google ✅');refreshAcct();
+  }catch(e){
+    if(e&&e.code==='auth/popup-blocked'){
+      try{await linkWithRedirect(u,provider);return}catch(er){googleLinkError(er);return}
+    }
+    googleLinkError(e);
+  }
 };
 $('#acct-free').onclick=async()=>{
   const u=auth&&auth.currentUser;if(!u||!room)return;
@@ -1076,7 +1104,7 @@ document.querySelectorAll('.seq-btn').forEach(b=>{
   const GH=[{n:'Blinky',col:'#ff2d2d',cor:[cols-3,-3]},{n:'Pinky',col:'#ffb8ff',cor:[2,-3]},{n:'Inky',col:'#2de2ff',cor:[cols-1,rows+2]},{n:'Clyde',col:'#ffb347',cor:[0,rows+2]}];
   const FR=[['🍒',100],['🍓',300],['🍊',500],['🍎',700],['🍇',1000],['🔔',2000],['🔑',5000]];
   const WAVES=[7,20,7,20,5,20,5,1e9];
-  const pSp=()=>Math.min(9.2,7.4+level*.12),gSp=()=>Math.min(9,6.4+level*.28),fSp=()=>Math.min(5.5,3.8+level*.1),frT=()=>Math.max(1.5,7-level*.75);
+  const pSp=()=>Math.min(6.6,5.6+level*.08),gSp=()=>Math.min(6.2,4.9+level*.2),fSp=()=>Math.min(4.2,3.1+level*.07),frT=()=>Math.max(1.5,7-level*.75);
   let T=12,dpr=1,P,want=null,lastDir=[-1,0],ghosts=[],score=0,lives=3,level=1,best=ls.get('nr_pac_best')||0,st='menu',readyT=0,rb=9,dieT=0,winT=0,freeze=0,
       frightT=0,mult=1,modeT=0,wave=0,fruit=null,eaten=0,left=0,t=0,mouth=0,waka=0,pops=[],btns=[],last=0,wasActive=false,extra=false,newRec=false,sw=null;
   const isFS=()=>panel.classList.contains('gfs');
@@ -1226,8 +1254,8 @@ document.querySelectorAll('.seq-btn').forEach(b=>{
     c.textAlign='center';c.fillStyle='#fff';c.font='700 '+T*.7+'px "Courier New",monospace';c.fillText('RÉCORD',W*.5,T*.95);c.font='900 '+T*1.0+'px "Courier New",monospace';c.fillText(String(Math.max(best,score)),W*.5,T*2.0);
     c.textAlign='right';c.font='700 '+T*.7+'px "Courier New",monospace';c.fillText('NIVEL '+level,W-T*3.4,T*.95);
     c.fillStyle='rgba(255,255,255,.9)';c.fillRect(W-T*2.4,T*.5,T*.55,T*1.5);c.fillRect(W-T*1.5,T*.5,T*.55,T*1.5);
-    const by=OFF()+rows*T+T*1.5;for(let i=0;i<Math.max(0,lives-(st==='play'||st==='ready'||st==='dying'?1:0));i++){const cx=T*1.5+i*T*1.8;c.fillStyle='#ffe600';c.beginPath();c.moveTo(cx,by);c.arc(cx,by,T*.6,.7,Math.PI*2-.7);c.closePath();c.fill()}
-    c.textAlign='right';c.font=T*1.2+'px system-ui';c.fillStyle='#fff';for(let i=0;i<Math.min(level,5);i++)c.fillText(FR[Math.min(i+Math.max(0,level-5),FR.length-1)][0],W-T*.5-i*T*1.6,by+T*.45);
+    const by=OFF()+rows*T+T*.72;for(let i=0;i<Math.max(0,lives-(st==='play'||st==='ready'||st==='dying'?1:0));i++){const cx=T*1.5+i*T*1.8;c.fillStyle='#ffe600';c.beginPath();c.moveTo(cx,by);c.arc(cx,by,T*.6,.7,Math.PI*2-.7);c.closePath();c.fill()}
+    c.textAlign='right';c.font=T*1.05+'px system-ui';c.fillStyle='#fff';for(let i=0;i<Math.min(level,5);i++)c.fillText(FR[Math.min(i+Math.max(0,level-5),FR.length-1)][0],W-T*.5-i*T*1.6,by+T*.56);
     c.restore();
   }
   function btn(label,y,main,act){const W=cols*T,w=W*.74,h=T*3,x=(W-w)/2;
@@ -1614,16 +1642,14 @@ g2Reset();
     const l=queue.length?queue[queue.length-1]:dir;
     if(l.x+dx===0&&l.y+dy===0)return;
     if(l.x===dx&&l.y===dy)return;
-    if(queue.length>=3)return;
+    if(queue.length>=2)return;
     queue.push({x:dx,y:dy});
-    // El giro responde rápido: acerca el siguiente paso sin saltarse la validación de la cola.
-    if(st==='play')acc=Math.max(acc,interval()-32);
   }
   function interval(){return Math.max(78,158-(level-1)*10-snake.length*.65)}
   function die(){st='over';SND.play('lose');burstAt(cv,['💔','✨'],10);if(score>best){best=score;ls.set('nr_snake_best',best)}hud()}
   function step(){
     prevS=snake.map(p=>({x:p.x,y:p.y}));
-    if(queue.length)dir=queue.shift();
+    if(queue.length){const next=queue.shift();if(next.x+dir.x!==0||next.y+dir.y!==0)dir=next;}
     const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
     if(h.x<0||h.y<0||h.x>=N||h.y>=NY||snake.some((p,i)=>i<snake.length-1&&p.x===h.x&&p.y===h.y)||obs.some(o=>o.x===h.x&&o.y===h.y)){die();return}
     snake.unshift(h);
@@ -1706,19 +1732,19 @@ g2Reset();
   const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
   addEventListener('keydown',e=>{
     const k=KEYS[e.key];if(!k||!isActive('snake'))return;
-    e.preventDefault();turn(k[0],k[1]);if(st==='ready'||st==='over')start();
+    e.preventDefault();if(st==='ready'||st==='over')start();turn(k[0],k[1]);
   });
   let t0=null;
   cv.addEventListener('touchstart',e=>{const t=e.touches[0];t0=[t.clientX,t.clientY]},{passive:true});
   cv.addEventListener('touchend',e=>{
     if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1];t0=null;
     if(Math.max(Math.abs(dx),Math.abs(dy))<20){if(st==='ready'||st==='over')start();return}
-    if(Math.abs(dx)>Math.abs(dy))turn(dx>0?1:-1,0);else turn(0,dy>0?1:-1);
     if(st==='ready'||st==='over')start();
+    if(Math.abs(dx)>Math.abs(dy))turn(dx>0?1:-1,0);else turn(0,dy>0?1:-1);
   });
   const DPAD={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   document.querySelectorAll('.snake-pad button').forEach(b=>b.addEventListener('pointerdown',e=>{
-    e.preventDefault();const m=DPAD[b.dataset.d];turn(m[0],m[1]);if(st==='ready'||st==='over')start();
+    e.preventDefault();const m=DPAD[b.dataset.d];if(st==='ready'||st==='over')start();turn(m[0],m[1]);
   }));
   $('#snake-start').onclick=()=>{if(st!=='play')start()};
   $('#snake-pause').onclick=()=>{if(st==='play')st='paused';else if(st==='paused')st='play';hud()};
@@ -1727,8 +1753,11 @@ g2Reset();
     const dt=Math.min(50,now-last||16);last=now;t+=dt/1000;
     const active=isActive('snake');
     if(active&&!wasActive)resize();
-    if(!active&&st==='play'){st='paused';hud()}
-    if(st==='play'){acc+=dt;if(acc>=interval()){acc=0;step()}}
+    if(!active&&st==='play'){st='paused';acc=0;hud()}
+    if(st==='play'){
+      acc+=dt;const tickMs=interval();
+      if(acc>=tickMs){acc-=tickMs;step();if(st!=='play')acc=0}
+    }
     if(active)draw();
     wasActive=active;
     if(active)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),250);
@@ -2164,7 +2193,7 @@ g2Reset();
       }
     }
   }
-  function reset(){score=0;lives=3;wave=1;ship.x=W/2;bul=[];ebul=[];parts=[];rings=[];ufo=null;ufoT=12;makeWave();makeShields();st='ready';hud()}
+  function reset(){score=0;lives=3;wave=1;ship.x=W/2;bul=[];ebul=[];parts=[];rings=[];ufo=null;ufoT=12;fireT=0;src.clear();hold=false;mL=false;mR=false;tx=null;dr=null;makeWave();makeShields();st='ready';hud()}
   function start(){if(st==='over')reset();st='play';hud()}
   function explode(x,y,col,n){
     for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*190,vy:(Math.random()-.5)*190,t:0,life:.45+Math.random()*.45,col});
@@ -2255,11 +2284,17 @@ g2Reset();
     hud();
   }
   function drawAlien(x,y,col,f,tank){
-    c.save();c.fillStyle=col;c.shadowColor=col;c.shadowBlur=8;
-    rrPath(c,x-11,y-8,22,16,6);c.fill();
-    if(tank){c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}
-    c.fillStyle='#1e1b38';c.fillRect(x-6,y-3,4,4);c.fillRect(x+2,y-3,4,4);
-    c.fillStyle=col;[-10,-4,4,10].forEach((lx,i)=>{const len=f?(i%2?6:4):(i%2?4:6);c.fillRect(x+lx-1,y+8,2,len)});
+    c.save();c.translate(x,y);c.shadowColor=col;c.shadowBlur=tank?15:9;
+    c.strokeStyle=col;c.lineWidth=2.2;c.lineCap='round';
+    const leg=f?[-1,1]:[1,-1];
+    c.beginPath();c.moveTo(-7,6);c.lineTo(-10,10+leg[0]);c.moveTo(7,6);c.lineTo(10,10+leg[1]);c.stroke();
+    const g=c.createLinearGradient(0,-9,0,9);g.addColorStop(0,'#fff');g.addColorStop(.2,col);g.addColorStop(1,tank?'#4338ca':'#312e81');
+    c.fillStyle=g;c.beginPath();c.moveTo(-13,-2);c.quadraticCurveTo(-15,-9,-7,-9);c.lineTo(-4,-11);c.lineTo(0,-8);c.lineTo(4,-11);c.lineTo(7,-9);c.quadraticCurveTo(15,-9,13,-2);c.lineTo(10,7);c.quadraticCurveTo(0,10,-10,7);c.closePath();c.fill();
+    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.stroke();
+    c.fillStyle='#fff';c.beginPath();c.ellipse(-5,-1,3,4,0,0,Math.PI*2);c.ellipse(5,-1,3,4,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#111827';c.beginPath();c.arc(-5,-1,1.5,0,Math.PI*2);c.arc(5,-1,1.5,0,Math.PI*2);c.fill();
+    c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(-9,7);c.lineTo(-11,10+leg[1]);c.moveTo(9,7);c.lineTo(11,10+leg[0]);c.stroke();
+    if(tank){c.strokeStyle='#fde68a';c.lineWidth=1.5;c.beginPath();c.arc(0,-2,14,Math.PI,Math.PI*2);c.stroke();c.fillStyle='#fde68a';c.fillRect(-2,-16,4,2)}
     c.restore();
   }
   function drawBoss(){
@@ -2333,9 +2368,10 @@ g2Reset();
     if(st==='ready'||st==='over'){start();return}
     if(st==='paused'){st='play';hud();return}
     dr={id:e.pointerId,sx:toX(e.clientX),ox:ship.x};
+    setHold('screen',true);shoot();
   });
   cv.addEventListener('pointermove',e=>{if(dr&&e.pointerId===dr.id&&st==='play')tx=Math.max(22,Math.min(W-22,dr.ox+toX(e.clientX)-dr.sx))});
-  const endDrag=e=>{if(dr&&e.pointerId===dr.id){dr=null;tx=null}};
+  const endDrag=e=>{if(dr&&e.pointerId===dr.id){dr=null;tx=null;setHold('screen',false)}};
   cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
   document.querySelectorAll('#gp-inv .inv-pad button').forEach(b=>{
     const d=b.dataset.d;
@@ -2345,8 +2381,10 @@ g2Reset();
       if(d==='l')mL=true;else if(d==='r')mR=true;else{setHold('btn',true);shoot()}
     });
     const off=()=>{if(d==='l')mL=false;else if(d==='r')mR=false;else setHold('btn',false)};
-    ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off));
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));
+    b.addEventListener('click',e=>{if(e.detail!==0)return;if(d==='f'){if(st==='ready'||st==='over')start();if(st==='paused'){st='play';hud()}setHold('btn',true);shoot();setTimeout(()=>setHold('btn',false),180)}});
   });
+  addEventListener('blur',()=>{mL=false;mR=false;setHold('btn',false);setHold('key',false);setHold('screen',false);dr=null;tx=null});
   addEventListener('keydown',e=>{
     if(!isActive('inv'))return;const k=e.key.toLowerCase();
     if(k==='arrowleft'||k==='a'){mL=true;e.preventDefault()}
@@ -3485,6 +3523,12 @@ $('#music-toggle').onclick=()=>{GAME_MUSIC.toggle();toast(GAME_MUSIC.on?'Música
     else if(k==='p')$('#tet-pause').click();
   });
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')soft=false});
+  document.querySelectorAll('#gp-tetris .tetris-controls button').forEach(b=>b.addEventListener('click',()=>{
+    if(st==='ready'||st==='over')start();if(st!=='play')return;
+    const a=b.dataset.tet;
+    if(a==='left')move(-1);else if(a==='right')move(1);else if(a==='rotate')rotate(1);
+    else if(a==='down'){soft=true;setTimeout(()=>soft=false,180)}else if(a==='drop')hardDrop();
+  }));
   $('#tet-start').onclick=()=>{if(st!=='play')start()};
   $('#tet-hold').onclick=holdPiece;
   $('#tet-pause').onclick=()=>{if(st==='play')st='paused';else if(st==='paused')st='play';hud()};
@@ -3599,8 +3643,12 @@ me=ls.get('nr_me');renderAll();if(!me)welStep(1);
     try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
     catch(e){const {getFirestore}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');db=getFirestore(app)}
     auth=getAuth(app);
+    getRedirectResult(auth).then(result=>{
+      if(result&&result.user){toast('Cuenta vinculada con Google ✅');refreshAcct()}
+    }).catch(googleLinkError);
     onAuthStateChanged(auth,user=>{
       if(user){
+        document.documentElement.classList.remove('nr-boot');
         // No abrir automáticamente una sala recibida por enlace antes de que
         // la persona elija unirse. Así puede crear una sala propia sin cargar
         // ni mostrar datos de la sala que venía en el enlace.
@@ -3609,8 +3657,8 @@ me=ls.get('nr_me');renderAll();if(!me)welStep(1);
         if(!me)welStep(2);
       }
       else if(!me)welStep(1);
-      else if(navigator.onLine){signInAnonymously(auth).catch(()=>$('#conn').textContent='Sin conexión')}
-      else{$('#conn').textContent='Sin internet'}
+      else if(navigator.onLine){signInAnonymously(auth).catch(()=>{document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Sin conexión'})}
+      else{document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Sin internet'}
     });
-  }catch(e){$('#conn').textContent='Error de conexión';console.error(e)}
+  }catch(e){document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Error de conexión';console.error(e)}
 })();
