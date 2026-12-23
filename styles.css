@@ -739,3 +739,11 @@ input,select,textarea{font-size:16px}
 @keyframes n-wave{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-38deg)}82%{transform:rotate(-10deg)}}
 .n-snack{display:none}.sk-flame.tap .n-snack{display:inline;animation:n-eat .6s ease-in forwards}
 @keyframes n-eat{0%{transform:translateY(22px)}70%{transform:translateY(-18px);opacity:1}100%{transform:translateY(-20px);opacity:0}}
+
+/* Diálogo propio */
+.nr-dlg{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,4,12,.65)}
+.nr-box{width:100%;max-width:320px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:26px;padding:22px 18px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.nr-ico{font-size:38px}.nr-box p{font-weight:800;margin:10px 0 18px;white-space:pre-line}.nr-btns{display:flex;gap:10px}.nr-btns .btn{flex:1}
+/* Fechas sin cortes */
+#f-cap .row{flex-wrap:wrap}#cap-date{flex:1 1 180px;min-width:180px}#f-cap .btn{flex:1 1 auto}
+.dact{flex:none;align-items:center;min-width:88px}.dact .cd{max-width:none;white-space:nowrap;text-align:center}
