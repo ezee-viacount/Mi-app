@@ -1,6 +1,6 @@
 /* Nuestro Rincón · service worker (offline básico, sin costo) */
-const V = 'nr-v22';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './aventura.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const V = 'nr-v23';
+const SHELL = ['./', './index.html', './styles.css', './app.js', './aventura3.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     e.respondWith(
       caches.open(V).then(async c => {
-        const net = fetch(r);
+        const net = fetch(r.url, { cache: 'no-cache' });
         try {
           const res = await Promise.race([
             net,
