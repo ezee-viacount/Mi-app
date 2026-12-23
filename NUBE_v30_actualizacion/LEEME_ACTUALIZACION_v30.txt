@@ -1,0 +1,29 @@
+ACTUALIZACIÓN v30 — LA AVENTURA DE NUBE
+
+Esta actualización modifica únicamente el minijuego "La aventura de Nube" y sus recursos. No reemplaces app.js, index.html, styles.css, manifest.json ni archivos de los demás juegos.
+
+ARCHIVOS PARA SUBIR A LA RAÍZ DE ezee-viacount/Mi-app (rama main):
+1. aventura3.js — reemplazar el archivo existente.
+2. sw.js — reemplazar el archivo existente.
+3. NUBE_ASSETS/ — conservar/subir la carpeta completa con todas sus subcarpetas.
+
+QUÉ CAMBIA:
+- Se corrige el orden de dibujo del primer plano para que árboles, arbustos y la decoración del fondo no tapen a Nube ni a los objetos interactivos.
+- Se incorpora un mapa de selección con 15 niveles, organizados en 3 mundos de 5 niveles.
+- Se desbloquea el siguiente nivel al completar el anterior. Los niveles cerrados aparecen con candado y no se pueden iniciar.
+- Las etapas aumentan gradualmente los obstáculos y enemigos. Los niveles 5, 10 y 15 incluyen jefe.
+- Cada vez que se abre el minijuego se muestra el mapa y el nivel 1 queda como inicio predeterminado. No se reanuda automáticamente el último nivel jugado. Los niveles que ya se desbloquearon siguen disponibles para elegir.
+- Al perder todas las vidas se vuelve al mapa de niveles. Perder una vida durante una partida todavía permite continuar ese mismo nivel, como en un plataformas clásico.
+- Se agranda la representación visual de Nube sin cambiar sus hitboxes, se añade squash/stretch, sombra y un aura de invencibilidad, y se mejoran los efectos visuales de los potenciadores.
+- La clave de progreso nueva es nr_av_unlocked_level. Si existía nr_av_level de la versión anterior, se intenta conservar el mundo que ya estaba desbloqueado (por ejemplo, si tenías el mundo 2, quedan disponibles los primeros 6 niveles nuevos).
+- El caché del service worker pasa a nr-v30 para forzar la descarga de los archivos actualizados.
+
+PUBLICACIÓN:
+1. Descomprimí el ZIP.
+2. Subí/reemplazá los dos archivos de la raíz y la carpeta NUBE_ASSETS completa.
+3. Hacé commit en main.
+4. Cuando GitHub Pages publique, cerrá Nuestro Rincón por completo y volvé a abrirlo con internet para que se actualice el service worker.
+5. Entrá en La aventura de Nube: debe aparecer el mapa con 15 niveles y el nivel 1 desbloqueado.
+
+NOTA DE PRUEBA:
+Se comprobó la sintaxis JavaScript y que los recursos referenciados estén incluidos. No se pudo completar una prueba de juego real en un teléfono Android; conviene probar controles, colisiones, jefes y cambio de orientación después de publicar.
