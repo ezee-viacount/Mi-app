@@ -1,5 +1,5 @@
 /* Nuestro Rincón · service worker (offline básico, sin costo) */
-const V = 'nr-v21';
+const V = 'nr-v22';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './aventura.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
