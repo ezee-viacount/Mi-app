@@ -3742,3 +3742,4 @@ renderAll();if(!me)welStep(1);
     });
   }catch(e){document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Error de conexión';console.error(e)}
 })();
+window.nrSnd=k=>{try{SND.play(k)}catch(e){}};
