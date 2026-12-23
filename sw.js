@@ -1,5 +1,5 @@
 /* Nuestro Rincón · service worker (offline básico, sin costo) */
-const V = 'nr-v18';
+const V = 'nr-v19';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -41,17 +41,18 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     e.respondWith(
       caches.open(V).then(async c => {
+        const net = fetch(r);
         try {
           const res = await Promise.race([
-            fetch(r),
+            net,
             new Promise((_, rej) => setTimeout(rej, 4000))
           ]);
           if (res && res.ok) c.put(r, res.clone());
           return res;
         } catch (err) {
-          return (await c.match(r, { ignoreSearch: true })) ||
-                 (await c.match('./index.html')) ||
-                 Response.error();
+          const hit = (await c.match(r, { ignoreSearch: true })) ||
+                      (r.mode === 'navigate' && await c.match('./index.html'));
+          return hit || net.catch(() => Response.error());
         }
       })
     );

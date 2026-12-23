@@ -150,7 +150,7 @@ function renderNotes(){
   if(!list.length)box.appendChild(el('p','empty',notes.length?'Sin resultados.':'Aún no hay notas. ¡Escribe la primera!'));
   list.forEach(n=>{
     const d=el('div','note');d.style.setProperty('--c',/^#[0-9a-f]{6}$/i.test(n.color)?n.color:'#fb7185');
-    if(me&&n.slot===me.slot){const x=el('button','x','✕');x.type='button';x.onclick=()=>deleteDoc(doc(db,'rooms',room,'notes',n.id)).catch(()=>toast('No se pudo borrar'));d.appendChild(x)}
+    if(me&&n.slot===me.slot){const x=el('button','x','✕');x.type='button';x.onclick=()=>{if(confirm('¿Borrar esta nota?'))deleteDoc(doc(db,'rooms',room,'notes',n.id)).catch(()=>toast('No se pudo borrar'))};d.appendChild(x)}
     d.appendChild(el('div','',n.text));d.appendChild(el('small','',(n.author||'Alguien')+' · '+fmt(n.at||Date.now())));
     const rx=el('div','rx'),rs=n.reacts||{};
     ['❤️','😂','🥹','🔥'].forEach(e=>{
@@ -3339,7 +3339,7 @@ function renderGamification(){
   const count=sharedStreak(),unlocked=count>=3,t=todayKey();
   const d1=Array.isArray(activityData.p1Days)&&activityData.p1Days.includes(t),d2=Array.isArray(activityData.p2Days)&&activityData.p2Days.includes(t);
   const hadPet=unlockedAchievements().includes('pet');
-  card.dataset.state=unlocked?'unlocked':'locked';
+  card.dataset.state=unlocked?'unlocked':'locked';card.dataset.days=String(Math.min(count,2));
   $('#shared-streak').textContent=String(count);
   $('#sk-unit').textContent=count===1?'día':'días';
   const left=Math.max(0,3-count);
@@ -3681,9 +3681,10 @@ addEventListener('online',()=>{networkOnline=true;updateConnectionLabel()});
 addEventListener('offline',()=>{networkOnline=false;updateConnectionLabel();toast('Sin internet 📥')});
 setInterval(tick,1000);setInterval(refreshClock,60000);
 
-invited=clean(location.hash);room=clean(location.hash)||clean(ls.get('nr_room'))||newCode();
+me=ls.get('nr_me');invited=clean(location.hash);const savedRoom=clean(ls.get('nr_room'));room=invited||savedRoom||newCode();
+if(me&&invited&&savedRoom&&invited!==savedRoom&&!confirm('Este enlace es de otra sala. ¿Querés cambiar de sala?')){room=savedRoom;invited=''}
 ls.set('nr_room',room);try{history.replaceState(null,'','#'+room)}catch(e){}
-me=ls.get('nr_me');renderAll();if(!me)welStep(1);
+renderAll();if(!me)welStep(1);
 
 (async()=>{
   try{
@@ -3700,12 +3701,12 @@ me=ls.get('nr_me');renderAll();if(!me)welStep(1);
         // No abrir automáticamente una sala recibida por enlace antes de que
         // la persona elija unirse. Así puede crear una sala propia sin cargar
         // ni mostrar datos de la sala que venía en el enlace.
-        if(me)listenRoom(room);
+        if(me){wel.classList.add('hide');document.body.classList.remove('lock');document.documentElement.classList.remove('nr-gate');listenRoom(room)}
         updateConnectionLabel();setTimeout(beat,1500);
         if(!me)welStep(2);
       }
       else if(!me)welStep(1);
-      else if(navigator.onLine){signInAnonymously(auth).catch(()=>{document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Sin conexión'})}
+      else if(navigator.onLine){document.documentElement.classList.remove('nr-boot');clearRoomListeners();welStep(1);toast('Tu sesión se cerró: volvé a entrar con tu cuenta')}
       else{document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Sin internet'}
     });
   }catch(e){document.documentElement.classList.remove('nr-boot');$('#conn').textContent='Error de conexión';console.error(e)}

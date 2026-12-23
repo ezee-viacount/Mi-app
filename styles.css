@@ -729,3 +729,13 @@ input,select,textarea{font-size:16px}
 .game-panel.gfs#gp-inv .inv-pad .fire{width:88px}
 .game-panel.gfs#gp-tetris .tetris-controls{max-width:430px;gap:7px;margin:6px auto 2px}
 .game-panel.gfs#gp-tetris .tetris-controls button{height:48px;min-height:44px}
+
+/* Nube v2: volumen, crecimiento, gestos y huevo que se raja */
+.streak-card[data-pet="1"] .sk-lock{display:none}
+.nube{scale:.88}.streak-card[data-stage="1"] .nube{scale:.94}.streak-card[data-stage="2"] .nube{scale:1}.streak-card[data-stage="3"] .nube{scale:1.05}
+.crack1,.crack2{display:none}.streak-card[data-days="1"] .crack1,.streak-card[data-days="2"] .crack1,.streak-card[data-days="2"] .crack2{display:inline}
+.n-wave{transform-origin:126px 102px;animation:n-wave 5s ease-in-out infinite}
+.streak-card[data-mood=sad] .n-wave,.streak-card[data-night="1"] .n-wave{animation:none}
+@keyframes n-wave{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-38deg)}82%{transform:rotate(-10deg)}}
+.n-snack{display:none}.sk-flame.tap .n-snack{display:inline;animation:n-eat .6s ease-in forwards}
+@keyframes n-eat{0%{transform:translateY(22px)}70%{transform:translateY(-18px);opacity:1}100%{transform:translateY(-20px);opacity:0}}
