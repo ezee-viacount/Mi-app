@@ -10,7 +10,7 @@ document.head.appendChild(css);
 const card=document.createElement('div');card.className='card';card.innerHTML='<h2>☁️ La aventura de Nube</h2><p>Una aventura de plataformas por mundos mágicos. Saltá, explorá, encontrá secretos y reuní corazones.</p><button class="btn" type="button">▶ Comenzar aventura</button><p class="av-hint">← → Mover · ▲ Saltar · Explorá los tubos para descubrir secretos</p>';
 host.prepend(card);
 const ov=document.createElement('div');ov.id='av';ov.innerHTML='<canvas></canvas><button class="d" type="button">▼</button><button class="x" type="button">✕ Salir</button><button class="r" type="button">🔄 Girar</button><div class="dp"><i>◀</i><i>▶</i></div><button class="f" type="button">💗</button><button class="j" type="button">▲</button>';document.body.appendChild(ov);
-const cv=ov.querySelector('canvas'),c=cv.getContext('2d',{alpha:false,desynchronized:true});
+const cv=ov.querySelector('canvas');let c=cv.getContext('2d',{alpha:false,desynchronized:true}),worldCache=null;
 const LV=[
  {name:'Jardín de flores',sky:['#5cbcf5','#d9f2ff'],hill:'#6fd06f',ground:'#a0612b',top:'#4cc94c',deco:['🌷','🌳','🌼','🍄'],len:210,gaps:[[34,2],[68,3],[104,2],[139,3],[166,3]],walls:[[25,2],[48,3],[84,2],[121,3],[153,2]],foes:[16,30,42,55,57,76,92,96,113,131,147,160,176],spikes:[90,157],bees:[62,117]},
  {name:'Noche estrellada',sky:['#0f0a33','#5b3fa8'],hill:'#2b2470',ground:'#2e2a6e',top:'#8b7cf0',deco:['🌲','🏮','🌙','✨'],len:220,gaps:[[30,3],[58,3],[88,3],[118,3],[148,3],[176,3]],walls:[[22,2],[45,3],[74,2],[104,3],[133,2],[163,3]],foes:[15,38,52,66,82,98,111,128,142,158,170,188],spikes:[36,68,94,155],bees:[50,80,125,172]},
@@ -34,6 +34,7 @@ function load(i,keep){
   if(L.boss)boss={x:L.boss*T,y:7*T,w:64,h:64,vx:-60,vy:0,hp:5,dead:0,hurt:0,boss:true};
   tubeXs=[Math.floor(L.len*.22),Math.floor(L.len*.49),Math.floor(L.len*.78)].filter(x=>!L.gaps.some(([g,w])=>x>=g-2&&x<=g+w+2));
   for(const x of [Math.floor(L.len*.31),Math.floor(L.len*.72)]){if(!L.gaps.some(([g,w])=>x>=g-2&&x<=g+w+2))powerups.push({x:x*T+16,y:9*T-8,kind:'life',vy:0,life:0,hidden:true})}
+  buildWorldCache();
   spawn(check?Math.floor(L.len/2):2);if(check)foes=foes.filter(f=>f.x>p.x+200||f.x<p.x-200);st='intro';wait=1.6;
 }
 function spawn(x){while(!map[key(x,10)]||map[key(x,9)])x++;p={x:x*T,y:8*T,w:22,h:28,vx:0,vy:0,ground:false,coyote:0,buf:0,big:false,fire:false,cool:0,inv:1.5,face:1,run:0,squash:0};cam=Math.max(0,p.x-200);ov.querySelector('.f').style.display='none'}
@@ -106,7 +107,7 @@ function update(dt){
 }
 let scale=1;
 function resize(){const vv=window.visualViewport,w=Math.max(1,Math.round(vv?.width||innerWidth)),h=Math.max(1,Math.round(vv?.height||innerHeight)),portrait=h>w;ov.classList.toggle('portrait',portrait);ov.style.width=w+'px';ov.style.height=h+'px';ov.style.transform='none';
-  const d=Math.min(1.25,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);scale=cv.height/(H+56)}
+  const d=Math.min(1,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);scale=cv.height/(H+56)}
 async function requestLandscape(){
   // Se solicita pantalla completa y luego orientación horizontal desde el toque del usuario.
   // Algunos navegadores/PWA no lo permiten: en ese caso se continúa en la orientación actual.
@@ -153,6 +154,18 @@ function tile(b,x,y,X,Y){
   else if(b==='?'){rr(X+4,Y+4,24,24,4,Math.sin(t*4)>0?'#fde047':'#f59e0b','#b45309');[6,26].forEach(i=>[6,26].forEach(j=>{oval(X+i,Y+j,2,2,'#78350f');oval(X+i-.6,Y+j-.6,.7,.7,'#fff')}));text('?',X+16,Y+24+Math.sin(t*5)*1.5,21)}
   else{rr(X+6,Y+6,20,20,3,'#ffffff22','#00000055');[7,25].forEach(i=>[7,25].forEach(j=>oval(X+i,Y+j,1.5,1.5,'#00000066')))}
 }
+function buildWorldCache(){
+  // El terreno fijo se dibuja una sola vez por nivel; cada frame solo se copia
+  // la porción visible. Esto evita cientos de trazados y gradientes por frame.
+  const cache=document.createElement('canvas');
+  cache.width=L.len*T;cache.height=H+57;
+  const old=c;c=cache.getContext('2d',{alpha:true});
+  for(let x=0;x<L.len;x++)for(let y=0;y<ROWS;y++){
+    const b=map[key(x,y)];
+    if(b==='G'||b==='W')tile(b,x,y,x*T,y*T);
+  }
+  c=old;worldCache=cache;
+}
 function bush(X){[[0,8,11],[13,3,14],[28,9,10]].forEach(([a,b,r])=>ball(X+a,10*T-10+b,r,r,'#bbf7d0',L.hill));box(X-12,10*T,52,1,L.hill)}
 function fence(X){for(let i=0;i<4;i++)rr(X+i*11,10*T-22,7,22,3,'#fff7ed','#9a3412');box(X-2,10*T-16,44,4,'#fed7aa')}
 function draw(){
@@ -164,11 +177,12 @@ function draw(){
   for(let i=-1;i<W/220+2;i++){const x=i*220-(cam*.2)%220;oval(x+60,H-70,90,150,L.hill+'88');const y=58+(i&1)*42;[[0,0,24,13],[20,-8,20,17],[42,0,26,13]].forEach(([a,b,r,q])=>oval(x+80+a,y+b,r,q,n===1?'#ffffff33':'#ffffffee'))}
   if(n!==1){for(let i=-1;i<W/330+2;i++){const x=((i*330+t*10-cam*.08)%(W+360)+W+360)%(W+360)-120,y=42+(i%3)*34;c.save();c.globalAlpha=.28;oval(x,y,29,10,'#fff');oval(x-18,y+2,15,8,'#fff');oval(x+17,y+1,17,8,'#fff');c.restore()}}
   for(let i=-1;i<W/150+2;i++){const x=i*150-(cam*.5)%150;oval(x+75,H-58,80,46,L.hill);oval(x+62,H-88,3,7,'#00000033');oval(x+88,H-88,3,7,'#00000033')}
+  if(worldCache){const sx=Math.max(0,Math.floor(cam)),sw=Math.min(W,worldCache.width-sx);if(sw>0)c.drawImage(worldCache,sx,0,sw,H+57,0,0,sw,H+57)}
   c.save();c.translate(-Math.round(cam*scale)/scale,0);
   for(let x=Math.floor(cam/T)-1;x<(cam+W)/T+1;x++){
     if(x%11===5&&map[key(x,10)]&&map[key(x+1,10)]&&!map[key(x,9)]){if(x%2)bush(x*T);else fence(x*T)}
     if(x%6===2&&map[key(x,10)]&&!map[key(x,9)]){c.font=(x%12===2?38:24)+'px system-ui';c.textAlign='center';c.fillText(L.deco[(x/6|0)%4],x*T+16,10*T-2)}
-    for(let y=0;y<ROWS;y++){const b=map[key(x,y)];if(!b)continue;const bp=bumps.find(q=>q.x===x&&q.y===y);tile(b,x,y,x*T,y*T-(bp?Math.sin(bp.t/.2*Math.PI)*9:0))}}
+    for(let y=0;y<ROWS;y++){const b=map[key(x,y)];if(!b||b==='G'||b==='W')continue;const bp=bumps.find(q=>q.x===x&&q.y===y);tile(b,x,y,x*T,y*T-(bp?Math.sin(bp.t/.2*Math.PI)*9:0))}}
   tubeXs.forEach(tx=>{const X=tx*T,Y=10*T-58;rr(X-4,Y,42,58,5,'#16a34a','#14532d');rr(X-9,Y,52,15,5,'#4ade80','#166534');box(X+5,Y+18,5,35,'#bbf7d0aa');box(X+28,Y+18,4,35,'#14532aaa')});
   secretCoins.forEach(q=>{text('💗',q.x,q.y+Math.sin(t*5+q.x)*3,16)});powerups.forEach(q=>{if(q.hidden&&Math.abs(q.x-p.x)>W*.8)return;c.save();c.translate(q.x,q.y+Math.sin(t*5+q.x)*3);const em=q.kind==='life'?'🍄':q.kind==='mushroom'?'🍄':q.kind==='flower'?'🌸':'💖';c.font='25px system-ui';c.textAlign='center';c.shadowColor='#fff';c.shadowBlur=8;c.fillText(em,0,8);c.restore()});
   hearts.forEach(h=>{c.save();c.translate(h.x,h.y);c.scale(Math.abs(Math.cos(t*3+h.x/90))*.75+.25,1+Math.sin(t*5+h.x/60)*.08);ball(0,0,11,12,'#fef9c3','#f59e0b');c.shadowColor='#f9a8d4';c.shadowBlur=10;c.font='12px system-ui';c.fillText('💗',0,4);c.shadowBlur=0;c.restore()});
