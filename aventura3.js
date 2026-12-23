@@ -4,7 +4,7 @@ const T=32,ROWS=12,H=T*ROWS;
 const $=q=>document.querySelector(q);
 const host=$('#s-games');if(!host)return;
 const css=document.createElement('style');
-css.textContent='#av{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9000;background:#09051f;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#av.on{display:block}#av canvas{width:100%;height:100%;display:block}#av button{position:absolute;border:2px solid #ffffffbb;border-radius:50%;background:linear-gradient(145deg,#6d4acb99,#211344bb);box-shadow:0 4px 14px #09051f88,inset 0 1px 5px #ffffff55;color:#fff;font:900 26px system-ui;touch-action:none;backdrop-filter:blur(5px)}#av button:active{transform:scale(.94);background:#ec4899bb}#av .r{top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));border-radius:99px;padding:7px 14px;font-size:14px}#av .x{top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));border-radius:99px;padding:7px 14px;font-size:14px}#av .dp{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(140px,23vw,190px);height:clamp(64px,15vh,86px);display:flex;gap:12px}#av .dp i{flex:1;display:grid;place-items:center;border:2px solid #ffffffbb;border-radius:22px;background:#28194f99;color:#fff;font:normal 30px system-ui;pointer-events:none;box-shadow:inset 0 2px 8px #ffffff22}#av .dp i.on{background:#ec4899cc}#av .j{right:max(24px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(68px,12vh,92px);height:clamp(68px,12vh,92px)}#av .f{right:clamp(108px,19vh,142px);bottom:max(20px,env(safe-area-inset-bottom));width:clamp(58px,10vh,76px);height:clamp(58px,10vh,76px);display:none}#av .d{left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;display:none;font-size:22px}#av.portrait .dp,#av.portrait .j,#av.portrait .f,#av.portrait .d{display:none!important}#av.portrait .r{display:block}';
+css.textContent='#av{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9000;background:#09051f;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#av.on{display:block}#av canvas{width:100%;height:100%;display:block}#av button{position:absolute;border:2px solid #ffffffbb;border-radius:50%;background:linear-gradient(145deg,#6d4acb99,#211344bb);box-shadow:0 4px 14px #09051f88,inset 0 1px 5px #ffffff55;color:#fff;font:900 26px system-ui;touch-action:none;backdrop-filter:blur(5px)}#av button:active{transform:scale(.94);background:#ec4899bb}#av .r{top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));border-radius:99px;padding:7px 14px;font-size:14px}#av .x{top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));border-radius:99px;padding:7px 14px;font-size:14px}#av .dp{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(140px,23vw,190px);height:clamp(64px,15vh,86px);display:flex;gap:12px}#av .dp i{flex:1;display:grid;place-items:center;border:2px solid #ffffffbb;border-radius:22px;background:#28194f99;color:#fff;font:normal 30px system-ui;pointer-events:none;box-shadow:inset 0 2px 8px #ffffff22}#av .dp i.on{background:#ec4899cc}#av .j{right:max(24px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(68px,12vh,92px);height:clamp(68px,12vh,92px)}#av .f{right:clamp(108px,19vh,142px);bottom:max(20px,env(safe-area-inset-bottom));width:clamp(58px,10vh,76px);height:clamp(58px,10vh,76px);display:none}#av .d{left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;display:none;font-size:22px}#av.portrait .dp{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:min(42vw,166px);height:64px;gap:7px}#av.portrait .dp i{font-size:25px;border-radius:16px}#av.portrait .j{right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:68px;height:68px;font-size:23px}#av.portrait .f{right:88px;bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px}#av.portrait .d{left:50%;bottom:max(12px,env(safe-area-inset-bottom));width:52px;height:52px;display:none;font-size:20px}#av.portrait .r{display:block}';
 css.textContent += '#s-games .card:has(.av-hint){border:1px solid #c4b5fd;background:linear-gradient(145deg,#24134f,#4c1d95);box-shadow:0 12px 35px #09051f66;border-radius:22px;padding:22px}#s-games .card .av-hint{font-size:12px;opacity:.8;margin-top:12px}';
 document.head.appendChild(css);
 const card=document.createElement('div');card.className='card';card.innerHTML='<h2>☁️ La aventura de Nube</h2><p>Una aventura de plataformas por mundos mágicos. Saltá, explorá, encontrá secretos y reuní corazones.</p><button class="btn" type="button">▶ Comenzar aventura</button><p class="av-hint">← → Mover · ▲ Saltar · Explorá los tubos para descubrir secretos</p>';
@@ -67,7 +67,6 @@ function jumpPress(){
   pad.jump=true;if(p)p.buf=.13;
 }
 function update(dt){
-  if(innerHeight>innerWidth)return;
   if(st==='intro'){wait-=dt;if(wait<=0)st='play';return}
   if(st==='dying'){wait-=dt;p.vy+=1500*dt;p.y+=p.vy*dt;if(wait<=0){if(--lives<=0)st='over';else load(n,true)}return}
   if(st!=='play')return;
@@ -106,15 +105,19 @@ function update(dt){
   if(boss&&!boss.dead)p.x=Math.min(p.x,(L.boss+8)*T);
 }
 let scale=1;
-function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),portrait=h>w;ov.classList.toggle('portrait',portrait);ov.style.width=w+'px';ov.style.height=h+'px';ov.style.transform='none';
-  const d=Math.min(1.35,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);scale=cv.height/(H+56)}
+function resize(){const vv=window.visualViewport,w=Math.max(1,Math.round(vv?.width||innerWidth)),h=Math.max(1,Math.round(vv?.height||innerHeight)),portrait=h>w;ov.classList.toggle('portrait',portrait);ov.style.width=w+'px';ov.style.height=h+'px';ov.style.transform='none';
+  const d=Math.min(1.25,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);scale=cv.height/(H+56)}
 async function requestLandscape(){
-  // En una PWA instalada se intenta bloquear la orientación sin invocar fullscreen,
-  // evitando el aviso del navegador al entrar en pantalla completa.
-  try{if(screen.orientation&&screen.orientation.lock){await screen.orientation.lock('landscape');landscapeReady=true;return true;}}catch(e){}
-  landscapeReady=innerWidth>innerHeight;return landscapeReady;
+  // Se solicita pantalla completa y luego orientación horizontal desde el toque del usuario.
+  // Algunos navegadores/PWA no lo permiten: en ese caso se continúa en la orientación actual.
+  try{if(!document.fullscreenElement&&ov.requestFullscreen)await ov.requestFullscreen();}catch(e){}
+  try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');landscapeReady=screen.orientation?.type?.startsWith('landscape')||innerWidth>innerHeight;}catch(e){landscapeReady=innerWidth>innerHeight;}
+  resize();return landscapeReady;
 }
-function unlockLandscape(){try{screen.orientation?.unlock?.()}catch(e){}}
+function unlockLandscape(){
+  try{screen.orientation?.unlock?.()}catch(e){}
+  try{if(document.fullscreenElement)document.exitFullscreen?.()}catch(e){}
+}
 const oval=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
 const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const text=(s,x,y,size,col='#fff')=>{c.font='900 '+size+'px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#4c1d95';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)};
@@ -155,7 +158,6 @@ function fence(X){for(let i=0;i<4;i++)rr(X+i*11,10*T-22,7,22,3,'#fff7ed','#9a341
 function draw(){
   const W=cv.width/scale;c.setTransform(scale,0,0,scale,0,0);
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);box(0,0,W,H+57,g);
-  if(innerHeight>innerWidth){box(0,0,W,H+57,'#100a35dd');text('☁️ La aventura de Nube',W/2,H*.42,Math.min(25,W/13));text('Girá tu celular en horizontal',W/2,H*.52,Math.min(19,W/17));text('El juego se reanuda automáticamente',W/2,H*.59,Math.min(13,W/23));return;}
   cam=Math.max(cam,Math.min(p.x-W*.4,L.len*T-W));
   if(n===1){for(let i=0;i<60;i++){const sx=(i*137-cam*.05+9999*W)%W,sy=(i*71+t*(i%3+1)*2)%220;oval(sx,sy,1.2+(i%3)*.45,1.2+(i%3)*.45,'#ffffffcc')}oval(W-90,70,22,22,'#fef9c3');oval(W-98,63,22,22,L.sky[0])}
   // Nubes animadas y capas de profundidad con desplazamiento parallax.
@@ -180,10 +182,11 @@ function draw(){
   const msg={intro:['MUNDO '+(n+1),L.name],over:['Nube necesita descansar 💜','Tocá ▲ para volver a intentarlo'],win:[n===2?'¡Aventura completada! 💞':'¡Carta entregada! 💌','Tocá ▲ para continuar']}[st];
   if(msg){box(0,0,W,H+57,'#08051dcc');rr(W*.5-190,H/2-65,380,132,20,'#30205dcc','#e9d5ff');text(msg[0],W/2,H/2-12,26);text(msg[1],W/2,H/2+23,16);if(st==='over')text('Vidas agotadas · Puntuación '+score,W/2,H/2+49,13)}
 }
+let rafId=0;
 function loop(now){
-  if(st==='off')return;const dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;
+  rafId=0;if(st==='off')return;const dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;
   update(dt);bumps.forEach(q=>q.t+=dt);bumps=bumps.filter(q=>q.t<.2);fx.forEach(q=>{q.t+=dt;q.vy+=500*dt;q.x+=q.vx*dt;q.y+=q.vy*dt});fx=fx.filter(q=>q.t<.8);
-  draw();requestAnimationFrame(loop);
+  draw();if(st!=='off'&&!rafId)rafId=requestAnimationFrame(loop);
 }
 const btn=q=>ov.querySelector(q),dp=btn('.dp');
 const down=btn('.d');
@@ -200,8 +203,10 @@ btn('.j').addEventListener('pointerdown',e=>{e.preventDefault();btn('.j').setPoi
 btn('.f').addEventListener('pointerdown',e=>{e.preventDefault();if(st!=='play'||!p.fire||p.cool>0)return;p.cool=.35;shots.push({x:p.x+11+p.face*14,y:p.y+p.h/2,vx:p.face*380,vy:0,t:0});snd('laser')});
 ov.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',()=>{if(st!=='off')resize()});addEventListener('orientationchange',()=>{if(st!=='off')setTimeout(resize,180)});
-function close(){st='off';unlockLandscape();ov.classList.remove('on','portrait');document.body.style.overflow=''}
-btn('.x').onclick=close;btn('.r').onclick=async()=>{await requestLandscape();resize()};
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(st!=='off')resize()});
+if(screen.orientation?.addEventListener)screen.orientation.addEventListener('change',()=>{if(st!=='off')setTimeout(resize,100)});
+function close(){st='off';if(rafId){cancelAnimationFrame(rafId);rafId=0}pad.dir=0;pad.jump=false;unlockLandscape();ov.classList.remove('on','portrait');document.body.style.overflow=''}
+btn('.x').onclick=close;btn('.r').onclick=async()=>{await requestLandscape();if(st!=='off')resize()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st!=='off')close()});
-card.querySelector('button').onclick=async()=>{ov.classList.add('on');document.body.style.overflow='hidden';resize();lives=3;score=0;pad.dir=0;pad.jump=false;load(0);last=performance.now();requestAnimationFrame(loop);await requestLandscape();resize()};
+card.querySelector('button').onclick=async()=>{if(st!=='off')return;ov.classList.add('on');document.body.style.overflow='hidden';resize();lives=3;score=0;pad.dir=0;pad.jump=false;load(0);await requestLandscape();if(st==='off')return;resize();last=performance.now();if(!rafId)rafId=requestAnimationFrame(loop)};
 })();
