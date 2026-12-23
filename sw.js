@@ -1,5 +1,5 @@
 /* Nuestro Rincón · service worker (offline básico, sin costo) */
-const V = 'nr-v27';
+const V = 'nr-v29';
 const ASSET_FILES = [
   "backgrounds/arbol_dulce.png",
   "backgrounds/arbol_jardin.png",
