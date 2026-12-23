@@ -1,0 +1,18 @@
+ACTUALIZACIÓN INTEGRADA — LA AVENTURA DE NUBE
+
+Subí estos elementos a la raíz del repositorio `ezee-viacount/Mi-app`, rama `main`:
+- `aventura3.js` (reemplazar el actual)
+- `sw.js` (reemplazar el actual)
+- Carpeta completa `NUBE_ASSETS/` (subir todas las subcarpetas y PNG)
+
+No reemplaces `app.js`, `index.html`, `styles.css`, `manifest.json` ni los otros juegos. El HTML ya utiliza `aventura3.js`; este archivo carga las imágenes desde `./NUBE_ASSETS/`.
+
+Pasos:
+1. Descomprimí el ZIP manteniendo su estructura.
+2. Subí/reemplazá los dos archivos JS en la raíz y copiá la carpeta `NUBE_ASSETS` completa a la raíz del repositorio.
+3. Hacé commit en `main` y esperá que GitHub Pages publique.
+4. Abrí Nuestro Rincón con internet una vez, cerralo completamente y volvé a entrar para que se active el service worker `nr-v27`.
+
+Verificaciones realizadas: sintaxis de ambos JS con Node.js, 88 PNG incluidos, rutas referenciadas verificadas y dimensiones de las hojas de animación cotejadas con `asset_manifest.json`. No se ejecutó una prueba real en un Android físico; después de instalar probá los tres mundos, las animaciones, los controles, doble salto, plataformas móviles, tubos, potenciadores y disparo.
+
+Mecánicas futuras que no se activan todavía: sistema de monedas, sala portal independiente y ataque del jefe. Los recursos correspondientes quedan incluidos para una etapa posterior.
