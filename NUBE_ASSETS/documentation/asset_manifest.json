@@ -1,0 +1,1161 @@
+{
+  "package": "NUBE_ASSETS",
+  "source_game": "La aventura de Nube / Nuestro Rincón",
+  "active_script": "aventura3.js",
+  "original_code_modified": true,
+  "coordinate_system": {
+    "tile_px": 32,
+    "rows": 12,
+    "world_height_px": 384,
+    "player_hitbox": [
+      22,
+      28
+    ],
+    "player_big_height": 40,
+    "enemy_hitbox": [
+      28,
+      28
+    ],
+    "boss_hitbox": [
+      64,
+      64
+    ]
+  },
+  "character_animations": [
+    {
+      "file": "nube_idle.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 8,
+      "loop": true,
+      "description": "Respiración y flotación leve"
+    },
+    {
+      "file": "nube_caminar.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 10,
+      "loop": true,
+      "description": "Paso alternado"
+    },
+    {
+      "file": "nube_correr.png",
+      "frames": 10,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 640,
+      "height": 64,
+      "fps": 14,
+      "loop": true,
+      "description": "Carrera inclinada y polvo"
+    },
+    {
+      "file": "nube_salto.png",
+      "frames": 5,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 320,
+      "height": 64,
+      "fps": 12,
+      "loop": false,
+      "description": "Despegue y ascenso"
+    },
+    {
+      "file": "nube_caida.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 10,
+      "loop": true,
+      "description": "Descenso"
+    },
+    {
+      "file": "nube_aterrizaje.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 14,
+      "loop": false,
+      "description": "Compresión y recuperación"
+    },
+    {
+      "file": "nube_doble_salto.png",
+      "frames": 6,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 384,
+      "height": 64,
+      "fps": 14,
+      "loop": false,
+      "description": "Giro con estela mágica"
+    },
+    {
+      "file": "nube_recibir_danio.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 12,
+      "loop": false,
+      "description": "Retroceso y destello"
+    },
+    {
+      "file": "nube_celebrar.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 10,
+      "loop": true,
+      "description": "Celebración en bucle"
+    },
+    {
+      "file": "nube_morir.png",
+      "frames": 6,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 384,
+      "height": 64,
+      "fps": 10,
+      "loop": false,
+      "description": "Desvanecimiento"
+    },
+    {
+      "file": "nube_transformacion.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 12,
+      "loop": false,
+      "description": "Aumento de brillo y tamaño"
+    },
+    {
+      "file": "nube_victoria.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 10,
+      "loop": true,
+      "description": "Salto de victoria"
+    }
+  ],
+  "enemy_animations": [
+    {
+      "file": "enemigo_nube_idle.png",
+      "frames": 6,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 384,
+      "height": 64,
+      "fps": 8,
+      "loop": true,
+      "entity": "enemigo_nube"
+    },
+    {
+      "file": "enemigo_nube_caminar.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 10,
+      "loop": true,
+      "entity": "enemigo_nube"
+    },
+    {
+      "file": "enemigo_nube_danio.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 12,
+      "loop": false,
+      "entity": "enemigo_nube"
+    },
+    {
+      "file": "enemigo_nube_muerte.png",
+      "frames": 6,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 384,
+      "height": 64,
+      "fps": 10,
+      "loop": false,
+      "entity": "enemigo_nube"
+    },
+    {
+      "file": "enemigo_abeja_idle.png",
+      "frames": 6,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 384,
+      "height": 64,
+      "fps": 10,
+      "loop": true,
+      "entity": "enemigo_abeja"
+    },
+    {
+      "file": "enemigo_abeja_volar.png",
+      "frames": 8,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 512,
+      "height": 64,
+      "fps": 12,
+      "loop": true,
+      "entity": "enemigo_abeja"
+    },
+    {
+      "file": "enemigo_abeja_danio.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 12,
+      "loop": false,
+      "entity": "enemigo_abeja"
+    },
+    {
+      "file": "enemigo_abeja_muerte.png",
+      "frames": 6,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 384,
+      "height": 64,
+      "fps": 10,
+      "loop": false,
+      "entity": "enemigo_abeja"
+    },
+    {
+      "file": "enemigo_pinchos_idle.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 6,
+      "loop": true,
+      "entity": "enemigo_pinchos"
+    },
+    {
+      "file": "enemigo_pinchos_danio.png",
+      "frames": 4,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 256,
+      "height": 64,
+      "fps": 10,
+      "loop": false,
+      "entity": "enemigo_pinchos"
+    },
+    {
+      "file": "enemigo_pinchos_muerte.png",
+      "frames": 5,
+      "frame_width": 64,
+      "frame_height": 64,
+      "width": 320,
+      "height": 64,
+      "fps": 10,
+      "loop": false,
+      "entity": "enemigo_pinchos"
+    }
+  ],
+  "boss_animations": [
+    {
+      "file": "rey_tormenta_idle.png",
+      "frames": 8,
+      "frame_width": 128,
+      "frame_height": 128,
+      "width": 1024,
+      "height": 128,
+      "fps": 8,
+      "loop": true,
+      "note": "Animación visual; requiere vincular el estado de boss."
+    },
+    {
+      "file": "rey_tormenta_caminar.png",
+      "frames": 8,
+      "frame_width": 128,
+      "frame_height": 128,
+      "width": 1024,
+      "height": 128,
+      "fps": 8,
+      "loop": true,
+      "note": "Animación visual; requiere vincular el estado de boss."
+    },
+    {
+      "file": "rey_tormenta_ataque.png",
+      "frames": 6,
+      "frame_width": 128,
+      "frame_height": 128,
+      "width": 768,
+      "height": 128,
+      "fps": 10,
+      "loop": false,
+      "note": "Animación visual; requiere vincular el estado de boss."
+    },
+    {
+      "file": "rey_tormenta_danio.png",
+      "frames": 4,
+      "frame_width": 128,
+      "frame_height": 128,
+      "width": 512,
+      "height": 128,
+      "fps": 12,
+      "loop": false,
+      "note": "Animación visual; requiere vincular el estado de boss."
+    },
+    {
+      "file": "rey_tormenta_muerte.png",
+      "frames": 8,
+      "frame_width": 128,
+      "frame_height": 128,
+      "width": 1024,
+      "height": 128,
+      "fps": 8,
+      "loop": false,
+      "note": "Animación visual; requiere vincular el estado de boss."
+    }
+  ],
+  "effect_animations": [
+    {
+      "file": "fx_salto.png",
+      "frames": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 192,
+      "height": 32,
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "file": "fx_aterrizaje.png",
+      "frames": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 128,
+      "height": 32,
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "file": "fx_doble_salto.png",
+      "frames": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 192,
+      "height": 32,
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "file": "fx_recoleccion.png",
+      "frames": 6,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 192,
+      "height": 32,
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "file": "fx_explosion.png",
+      "frames": 8,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 256,
+      "height": 32,
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "file": "fx_danio.png",
+      "frames": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 128,
+      "height": 32,
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "file": "fx_checkpoint.png",
+      "frames": 8,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 256,
+      "height": 32,
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "file": "fx_disparo_flor.png",
+      "frames": 4,
+      "frame_width": 32,
+      "frame_height": 32,
+      "width": 128,
+      "height": 32,
+      "fps": 14,
+      "loop": true
+    }
+  ],
+  "tiles": [
+    {
+      "file": "tile_jardin_suelo.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_jardin_muro.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_jardin_destructible.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_jardin_sorpresa.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_jardin_usado.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_jardin_escalon.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_noche_suelo.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_noche_muro.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_noche_destructible.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_noche_sorpresa.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_noche_usado.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_noche_escalon.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_dulces_suelo.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_dulces_muro.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_dulces_destructible.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_dulces_sorpresa.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_dulces_usado.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tile_dulces_escalon.png",
+      "width": 64,
+      "height": 64,
+      "world_tile": "32x32",
+      "note": "Exportación 2x; recortar/mostrar a 32x32 unidades de mundo."
+    },
+    {
+      "file": "tuberia_jardin.png",
+      "width": 104,
+      "height": 146,
+      "world_size": "52x73"
+    },
+    {
+      "file": "tuberia_noche.png",
+      "width": 104,
+      "height": 146,
+      "world_size": "52x73"
+    },
+    {
+      "file": "tuberia_dulces.png",
+      "width": 104,
+      "height": 146,
+      "world_size": "52x73"
+    },
+    {
+      "file": "plataforma_nube_movil.png",
+      "width": 152,
+      "height": 28,
+      "world_size": "76x14",
+      "note": "Coincide con cloudPlatforms w=76 h=14."
+    }
+  ],
+  "items": [
+    {
+      "file": "corazon.png",
+      "width": 64,
+      "height": 64,
+      "note": "PNG RGBA; se muestra aproximadamente a 24–32 unidades de mundo según el objeto."
+    },
+    {
+      "file": "moneda.png",
+      "width": 64,
+      "height": 64,
+      "note": "PNG RGBA; se muestra aproximadamente a 24–32 unidades de mundo según el objeto."
+    },
+    {
+      "file": "hongo_crecimiento.png",
+      "width": 64,
+      "height": 64,
+      "note": "PNG RGBA; se muestra aproximadamente a 24–32 unidades de mundo según el objeto."
+    },
+    {
+      "file": "hongo_vida_extra.png",
+      "width": 64,
+      "height": 64,
+      "note": "PNG RGBA; se muestra aproximadamente a 24–32 unidades de mundo según el objeto."
+    },
+    {
+      "file": "flor_poder.png",
+      "width": 64,
+      "height": 64,
+      "note": "PNG RGBA; se muestra aproximadamente a 24–32 unidades de mundo según el objeto."
+    },
+    {
+      "file": "estrella_magica.png",
+      "width": 64,
+      "height": 64,
+      "note": "PNG RGBA; se muestra aproximadamente a 24–32 unidades de mundo según el objeto."
+    }
+  ],
+  "backgrounds": [
+    {
+      "file": "fondo_jardin_cielo.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_jardin_medio.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_jardin_frente.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_noche_cielo.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_noche_medio.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_noche_frente.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_dulces_cielo.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_dulces_medio.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "fondo_dulces_frente.png",
+      "width": 1024,
+      "height": 384,
+      "format": "PNG RGBA",
+      "parallax": "cielo 0.00; medio 0.20; frente 0.50–0.85"
+    },
+    {
+      "file": "arbol_jardin.png",
+      "width": 128,
+      "height": 160,
+      "format": "PNG RGBA",
+      "usage": "Decoración independiente; anclar a terreno sin cambiar colisiones existentes."
+    },
+    {
+      "file": "pino_noche.png",
+      "width": 112,
+      "height": 160,
+      "format": "PNG RGBA",
+      "usage": "Decoración independiente; anclar a terreno sin cambiar colisiones existentes."
+    },
+    {
+      "file": "farol_noche.png",
+      "width": 64,
+      "height": 112,
+      "format": "PNG RGBA",
+      "usage": "Decoración independiente; anclar a terreno sin cambiar colisiones existentes."
+    },
+    {
+      "file": "arbol_dulce.png",
+      "width": 88,
+      "height": 144,
+      "format": "PNG RGBA",
+      "usage": "Decoración independiente; anclar a terreno sin cambiar colisiones existentes."
+    },
+    {
+      "file": "portal_secreto.png",
+      "width": 128,
+      "height": 160,
+      "format": "PNG RGBA",
+      "usage": "Decoración independiente; anclar a terreno sin cambiar colisiones existentes."
+    },
+    {
+      "file": "macizo_flores.png",
+      "width": 128,
+      "height": 72,
+      "format": "PNG RGBA",
+      "usage": "Decoración independiente; anclar a terreno sin cambiar colisiones existentes."
+    }
+  ],
+  "ui": [
+    {
+      "file": "ui_vida.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    },
+    {
+      "file": "ui_estrella.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    },
+    {
+      "file": "ui_flor.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    },
+    {
+      "file": "ui_izquierda.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    },
+    {
+      "file": "ui_derecha.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    },
+    {
+      "file": "ui_saltar.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    },
+    {
+      "file": "ui_tuberia.png",
+      "width": 64,
+      "height": 64,
+      "format": "PNG RGBA"
+    }
+  ],
+  "notes": [
+    "PNG RGBA, frames horizontales y uniformes.",
+    "Moneda y ataque separado del jefe son recursos opcionales; no están conectados a la lógica actual.",
+    "Los sprites se deben integrar por un desarrollador; el código fuente original no se modificó."
+  ],
+  "file_inventory": [
+    {
+      "path": "README.md",
+      "bytes": 645
+    },
+    {
+      "path": "backgrounds/arbol_dulce.png",
+      "bytes": 1005
+    },
+    {
+      "path": "backgrounds/arbol_jardin.png",
+      "bytes": 1461
+    },
+    {
+      "path": "backgrounds/farol_noche.png",
+      "bytes": 555
+    },
+    {
+      "path": "backgrounds/fondo_dulces_cielo.png",
+      "bytes": 3760
+    },
+    {
+      "path": "backgrounds/fondo_dulces_frente.png",
+      "bytes": 3244
+    },
+    {
+      "path": "backgrounds/fondo_dulces_medio.png",
+      "bytes": 3730
+    },
+    {
+      "path": "backgrounds/fondo_jardin_cielo.png",
+      "bytes": 4185
+    },
+    {
+      "path": "backgrounds/fondo_jardin_frente.png",
+      "bytes": 2822
+    },
+    {
+      "path": "backgrounds/fondo_jardin_medio.png",
+      "bytes": 4202
+    },
+    {
+      "path": "backgrounds/fondo_noche_cielo.png",
+      "bytes": 6352
+    },
+    {
+      "path": "backgrounds/fondo_noche_frente.png",
+      "bytes": 3266
+    },
+    {
+      "path": "backgrounds/fondo_noche_medio.png",
+      "bytes": 4222
+    },
+    {
+      "path": "backgrounds/macizo_flores.png",
+      "bytes": 1188
+    },
+    {
+      "path": "backgrounds/pino_noche.png",
+      "bytes": 1025
+    },
+    {
+      "path": "backgrounds/portal_secreto.png",
+      "bytes": 1621
+    },
+    {
+      "path": "bosses/rey_tormenta_ataque.png",
+      "bytes": 57756
+    },
+    {
+      "path": "bosses/rey_tormenta_caminar.png",
+      "bytes": 79500
+    },
+    {
+      "path": "bosses/rey_tormenta_danio.png",
+      "bytes": 35925
+    },
+    {
+      "path": "bosses/rey_tormenta_idle.png",
+      "bytes": 79500
+    },
+    {
+      "path": "bosses/rey_tormenta_muerte.png",
+      "bytes": 79500
+    },
+    {
+      "path": "characters/nube_aterrizaje.png",
+      "bytes": 20943
+    },
+    {
+      "path": "characters/nube_base_64.png",
+      "bytes": 5711
+    },
+    {
+      "path": "characters/nube_caida.png",
+      "bytes": 19276
+    },
+    {
+      "path": "characters/nube_caminar.png",
+      "bytes": 38882
+    },
+    {
+      "path": "characters/nube_celebrar.png",
+      "bytes": 40001
+    },
+    {
+      "path": "characters/nube_correr.png",
+      "bytes": 46693
+    },
+    {
+      "path": "characters/nube_doble_salto.png",
+      "bytes": 22715
+    },
+    {
+      "path": "characters/nube_idle.png",
+      "bytes": 24825
+    },
+    {
+      "path": "characters/nube_master.png",
+      "bytes": 66553
+    },
+    {
+      "path": "characters/nube_morir.png",
+      "bytes": 21911
+    },
+    {
+      "path": "characters/nube_recibir_danio.png",
+      "bytes": 21226
+    },
+    {
+      "path": "characters/nube_salto.png",
+      "bytes": 26576
+    },
+    {
+      "path": "characters/nube_transformacion.png",
+      "bytes": 49848
+    },
+    {
+      "path": "characters/nube_victoria.png",
+      "bytes": 40371
+    },
+    {
+      "path": "documentation/ANIMACIONES.md",
+      "bytes": 3890
+    },
+    {
+      "path": "documentation/IMPLEMENTACION.md",
+      "bytes": 6532
+    },
+    {
+      "path": "documentation/INFORME_COMPATIBILIDAD.md",
+      "bytes": 1978
+    },
+    {
+      "path": "documentation/INVENTARIO.md",
+      "bytes": 4180
+    },
+    {
+      "path": "documentation/MECANICAS.md",
+      "bytes": 8006
+    },
+    {
+      "path": "documentation/asset_manifest.json",
+      "bytes": 18203
+    },
+    {
+      "path": "effects/fx_aterrizaje.png",
+      "bytes": 2205
+    },
+    {
+      "path": "effects/fx_checkpoint.png",
+      "bytes": 2983
+    },
+    {
+      "path": "effects/fx_danio.png",
+      "bytes": 2623
+    },
+    {
+      "path": "effects/fx_disparo_flor.png",
+      "bytes": 787
+    },
+    {
+      "path": "effects/fx_doble_salto.png",
+      "bytes": 2911
+    },
+    {
+      "path": "effects/fx_explosion.png",
+      "bytes": 3894
+    },
+    {
+      "path": "effects/fx_recoleccion.png",
+      "bytes": 3661
+    },
+    {
+      "path": "effects/fx_salto.png",
+      "bytes": 2625
+    },
+    {
+      "path": "enemies/enemigo_abeja_danio.png",
+      "bytes": 12346
+    },
+    {
+      "path": "enemies/enemigo_abeja_idle.png",
+      "bytes": 19946
+    },
+    {
+      "path": "enemies/enemigo_abeja_muerte.png",
+      "bytes": 19946
+    },
+    {
+      "path": "enemies/enemigo_abeja_volar.png",
+      "bytes": 27405
+    },
+    {
+      "path": "enemies/enemigo_nube_caminar.png",
+      "bytes": 29255
+    },
+    {
+      "path": "enemies/enemigo_nube_danio.png",
+      "bytes": 13057
+    },
+    {
+      "path": "enemies/enemigo_nube_idle.png",
+      "bytes": 21226
+    },
+    {
+      "path": "enemies/enemigo_nube_muerte.png",
+      "bytes": 21226
+    },
+    {
+      "path": "enemies/enemigo_pinchos_danio.png",
+      "bytes": 10801
+    },
+    {
+      "path": "enemies/enemigo_pinchos_idle.png",
+      "bytes": 10801
+    },
+    {
+      "path": "enemies/enemigo_pinchos_muerte.png",
+      "bytes": 10987
+    },
+    {
+      "path": "items/corazon.png",
+      "bytes": 600
+    },
+    {
+      "path": "items/estrella_magica.png",
+      "bytes": 749
+    },
+    {
+      "path": "items/flor_poder.png",
+      "bytes": 790
+    },
+    {
+      "path": "items/hongo_crecimiento.png",
+      "bytes": 589
+    },
+    {
+      "path": "items/hongo_vida_extra.png",
+      "bytes": 583
+    },
+    {
+      "path": "items/moneda.png",
+      "bytes": 737
+    },
+    {
+      "path": "tiles/plataforma_nube_movil.png",
+      "bytes": 552
+    },
+    {
+      "path": "tiles/tile_dulces_destructible.png",
+      "bytes": 308
+    },
+    {
+      "path": "tiles/tile_dulces_escalon.png",
+      "bytes": 256
+    },
+    {
+      "path": "tiles/tile_dulces_muro.png",
+      "bytes": 352
+    },
+    {
+      "path": "tiles/tile_dulces_sorpresa.png",
+      "bytes": 568
+    },
+    {
+      "path": "tiles/tile_dulces_suelo.png",
+      "bytes": 407
+    },
+    {
+      "path": "tiles/tile_dulces_usado.png",
+      "bytes": 340
+    },
+    {
+      "path": "tiles/tile_jardin_destructible.png",
+      "bytes": 311
+    },
+    {
+      "path": "tiles/tile_jardin_escalon.png",
+      "bytes": 257
+    },
+    {
+      "path": "tiles/tile_jardin_muro.png",
+      "bytes": 348
+    },
+    {
+      "path": "tiles/tile_jardin_sorpresa.png",
+      "bytes": 568
+    },
+    {
+      "path": "tiles/tile_jardin_suelo.png",
+      "bytes": 404
+    },
+    {
+      "path": "tiles/tile_jardin_usado.png",
+      "bytes": 340
+    },
+    {
+      "path": "tiles/tile_noche_destructible.png",
+      "bytes": 311
+    },
+    {
+      "path": "tiles/tile_noche_escalon.png",
+      "bytes": 257
+    },
+    {
+      "path": "tiles/tile_noche_muro.png",
+      "bytes": 353
+    },
+    {
+      "path": "tiles/tile_noche_sorpresa.png",
+      "bytes": 568
+    },
+    {
+      "path": "tiles/tile_noche_suelo.png",
+      "bytes": 411
+    },
+    {
+      "path": "tiles/tile_noche_usado.png",
+      "bytes": 340
+    },
+    {
+      "path": "tiles/tuberia_dulces.png",
+      "bytes": 593
+    },
+    {
+      "path": "tiles/tuberia_jardin.png",
+      "bytes": 583
+    },
+    {
+      "path": "tiles/tuberia_noche.png",
+      "bytes": 598
+    },
+    {
+      "path": "ui/ui_derecha.png",
+      "bytes": 446
+    },
+    {
+      "path": "ui/ui_estrella.png",
+      "bytes": 605
+    },
+    {
+      "path": "ui/ui_flor.png",
+      "bytes": 790
+    },
+    {
+      "path": "ui/ui_izquierda.png",
+      "bytes": 460
+    },
+    {
+      "path": "ui/ui_saltar.png",
+      "bytes": 518
+    },
+    {
+      "path": "ui/ui_tuberia.png",
+      "bytes": 285
+    },
+    {
+      "path": "ui/ui_vida.png",
+      "bytes": 602
+    }
+  ],
+  "validation_errors": [],
+  "integration_status": "connected_to_aventura3.js",
+  "integration_files": [
+    "aventura3.js",
+    "sw.js",
+    "NUBE_ASSETS/"
+  ],
+  "integration_notes": [
+    "Sprite sheets for Nube, current enemies, boss visual states, effects, theme tiles, parallax backgrounds, pipes, collectibles and touch controls are connected.",
+    "Double jump and moving cloud platforms were added during integration.",
+    "Coin counter, separate portal room and boss attack behavior remain future work; corresponding images are included but not activated."
+  ]
+}
